@@ -496,7 +496,7 @@
       sentenceRoundComplete=true;sentenceTrackingReady=false;sentenceLocked=true;clearTimeout(sentenceAdvanceTimer);sentenceAdvanceTimer=null;
       document.querySelector('#sentence-count').textContent='Rundan klar · '+sentenceLevels[sentenceLevel].title;
       document.querySelector('#sentence-check').hidden=true;document.querySelector('#sentence-reset').textContent='Spela en ny runda';
-      try{await sentenceProgressApi({action:'complete',sessionId:sentenceSessionId});await saveHighScore('sentence',sentenceScore,sentenceRoundItems.length);sentenceFeedback.textContent='Rundan klar! Du klarade '+sentenceScore+' av '+sentenceRoundItems.length+' uppgifter. Det här är ett övningsresultat, inte ett betyg. '+sentenceLevels[sentenceLevel].outcome;sentenceFeedback.dataset.tone='success';}
+      try{await sentenceProgressApi({action:'complete',sessionId:sentenceSessionId});await saveHighScore('sentence',sentenceScore,sentenceRoundItems.length,sentenceSessionId);sentenceFeedback.textContent='Rundan klar! Du klarade '+sentenceScore+' av '+sentenceRoundItems.length+' uppgifter. Det här är ett övningsresultat, inte ett betyg. '+sentenceLevels[sentenceLevel].outcome;sentenceFeedback.dataset.tone='success';}
       catch{sentenceFeedback.textContent='Rundan är klar, men sammanställningen kunde inte sparas just nu. Dina svar kan finnas kvar i historiken.';sentenceFeedback.dataset.tone='error';}
     };
     const startSentenceRound=async()=>{
@@ -647,10 +647,10 @@
       try { const data=await SpanskaAuth.api(`/api/highscores?game=${encodeURIComponent(game)}`,undefined,'GET');renderHighScores(game,data.scores||[]); }
       catch { renderHighScores(game,[]); }
     };
-    const saveHighScore = async (game, score, total = null) => {
+    const saveHighScore = async (game, score, total = null, sessionId = null) => {
       try {
         if(game==='quiz'){ await loadHighScores(game); return; }
-        await SpanskaAuth.api('/api/highscores',{game,score,total});
+        await SpanskaAuth.api('/api/highscores',{game,score,total,...(sessionId?{sessionId}:{})});
         await loadHighScores(game);
       } catch { const list=document.querySelector(`#${game}-leaderboard`); if(list)list.replaceChildren(Object.assign(document.createElement('li'),{className:'leaderboard-empty',textContent:'Resultatet kunde inte sparas just nu.'})); }
     };
