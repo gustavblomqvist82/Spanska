@@ -1075,12 +1075,13 @@ const bank={
         "es": "La noticia que acabamos de escuchar confirma lo que algunos vecinos habían sospechado",
         "sv": "Nyheten som vi just har hört bekräftar det som några grannar hade misstänkt"
       }
-    ],
+      },
       {
         "id": "advanced-61",
         "es": "Los niños ya habían comido cuando llegó su padre",
         "sv": "Barnen hade redan ätit när deras pappa kom"
-      },
+      }
+    ],
     "focus": "Pronomen, bisatser, relativsatser och mer avancerade verbformer."
   }
 };
