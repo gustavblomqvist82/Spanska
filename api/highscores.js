@@ -1,4 +1,4 @@
-const {user}=require("./_lib/supabase");
+const {user,isTestAccount}=require("./_lib/supabase");
 const {send,fail,method}=require("./_lib/http");
 
 const GAMES=new Set(["quiz","worm","sentence","spelling"]);
@@ -43,7 +43,7 @@ module.exports=async(req,res)=>{
       return send(res,200,{scores});
     }
     if(!method(req,res,"POST"))return;
-    if(!["child","parent"].includes(ctx.profile.role))throw Object.assign(new Error("Endast inloggade konton kan spara spelresultat."),{status:403});
+    if(!["child","parent"].includes(ctx.profile.role))throw Object.assign(new Error("Endast inloggade konton kan spara spelresultat."),{status:403});if(isTestAccount(ctx))return send(res,201,{ok:true,testMode:true,saved:false});
     const {game,score,total=null,sessionId}=req.body||{};
     if(game==="quiz")throw Object.assign(new Error("Quizresultat verifieras och sparas av quizservern."),{status:403});
     if(!validResult(game,score,total))throw Error("Resultatet är ogiltigt.");
