@@ -6,7 +6,8 @@ function validResult(game,score,total){
   if(!GAMES.has(game)||!Number.isInteger(score)||score<0||score>10000)return false;
   if(game==="worm")return total===null;
   if(!Number.isInteger(total)||score>total)return false;
-  if(game==="sentence"||game==="spelling")return total===15;
+  if(game==="sentence")return total>0;
+  if(game==="spelling")return total===15;
   return false;
 }
 module.exports=async(req,res)=>{
@@ -26,11 +27,18 @@ module.exports=async(req,res)=>{
       if(pe)throw pe;
       const nicknames=new Map((profiles||[]).map(profile=>[profile.id,profile.nickname]));
       const best=new Map();
+      const rate=row=>(row.total||0)>0?row.score/row.total:row.score;
       for(const row of data||[]){
         const existing=best.get(row.user_id);
-        if(!existing||row.score>existing.score||(row.score===existing.score&&(row.total||0)>(existing.total||0)))best.set(row.user_id,row);
+        const better=game==="sentence"
+          ?(!existing||rate(row)>rate(existing)||(rate(row)===rate(existing)&&(row.total||0)>(existing.total||0)))
+          :(!existing||row.score>existing.score||(row.score===existing.score&&(row.total||0)>(existing.total||0)));
+        if(better)best.set(row.user_id,row);
       }
-      const scores=[...best.values()].sort((a,b)=>b.score-a.score||(b.total||0)-(a.total||0)||new Date(a.created_at)-new Date(b.created_at)).slice(0,5).map(row=>({nickname:nicknames.get(row.user_id)||"Spelare",score:row.score,total:row.total}));
+      const scores=[...best.values()].sort((a,b)=>game==="sentence"
+        ?rate(b)-rate(a)||(b.total||0)-(a.total||0)||new Date(a.created_at)-new Date(b.created_at)
+        :b.score-a.score||(b.total||0)-(a.total||0)||new Date(a.created_at)-new Date(b.created_at)
+      ).slice(0,5).map(row=>({nickname:nicknames.get(row.user_id)||"Spelare",score:row.score,total:row.total}));
       return send(res,200,{scores});
     }
     if(!method(req,res,"POST"))return;
