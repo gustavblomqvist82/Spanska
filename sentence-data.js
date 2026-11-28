@@ -739,11 +739,6 @@ const bank={
         "sv": "Varför kom ni sent om ni gick hemifrån i tid?"
       },
       {
-        "id": "medium-45",
-        "es": "Los niños ya habían comido cuando llegó su padre",
-        "sv": "Barnen hade redan ätit när deras pappa kom"
-      },
-      {
         "id": "medium-46",
         "es": "No voy a comprar ese libro porque ya lo tengo",
         "sv": "Jag tänker inte köpa den boken eftersom jag redan har den"
@@ -1081,6 +1076,11 @@ const bank={
         "sv": "Nyheten som vi just har hört bekräftar det som några grannar hade misstänkt"
       }
     ],
+      {
+        "id": "advanced-61",
+        "es": "Los niños ya habían comido cuando llegó su padre",
+        "sv": "Barnen hade redan ätit när deras pappa kom"
+      },
     "focus": "Pronomen, bisatser, relativsatser och mer avancerade verbformer."
   }
 };
