@@ -245,6 +245,12 @@
     #register-dialog::backdrop { background:#20291f70; backdrop-filter:blur(3px); }
     #register-notice { min-height:24px; margin:10px 0 0; color:#a44735; font-size:.9rem; }
     #register-notice[data-tone="success"] { color:var(--green); }
+    #register-dialog[data-state="success"] .register-links { display:none; }
+    .register-success { margin-top:12px; padding:20px; border:1px solid #d7e5d8; border-radius:16px; background:#f1f7ef; text-align:center; }
+    .register-success[hidden] { display:none; }
+    .register-success-mark { display:grid; place-items:center; width:42px; height:42px; margin:0 auto 12px; border-radius:50%; background:#dcefe2; color:var(--green); font-size:1.35rem; font-weight:800; }
+    .register-success p { margin:0; color:var(--ink); }
+    .register-success .login-submit { margin-top:18px; }
     #register-dialog h2 { margin:0; font-family:Georgia,"Times New Roman",serif; font-size:2rem; font-weight:500; letter-spacing:-.055em; }
     .register-consent { display:flex; align-items:flex-start; gap:10px; margin-top:17px; color:var(--muted); font-size:.88rem; line-height:1.45; }
     .register-consent input { width:18px; height:18px; flex:0 0 18px; margin:2px 0 0; accent-color:var(--green); }
@@ -771,7 +777,7 @@
   </dialog>
   <dialog id="register-dialog" aria-labelledby="register-dialog-title">
     <div class="login-dialog-head">
-      <div><h2 id="register-dialog-title">Skapa föräldrakonto</h2><p class="login-dialog-copy">Kontot är till för en vårdnadshavare. Barnkonton skapar du när du har loggat in.</p></div>
+      <div><h2 id="register-dialog-title">Skapa föräldrakonto</h2><p class="login-dialog-copy" id="register-dialog-copy">Kontot är till för en vårdnadshavare. Barnkonton skapar du när du har loggat in.</p></div>
       <button type="button" class="login-dialog-close" id="close-register-dialog" aria-label="Stäng registreringen">×</button>
     </div>
     <form id="homepage-register">
@@ -781,6 +787,11 @@
       <label class="register-consent"><input name="guardianConsent" type="checkbox" required><span>Jag är vårdnadshavare och har läst <a href="privacy.html" class="open-privacy-dialog">integritetstexten</a>. Jag godkänner behandlingen enligt den.</span></label>
       <button type="submit" class="button login-submit" id="register-submit">Skapa konto</button>
     </form>
+    <div class="register-success" id="register-success" hidden role="status" aria-live="polite">
+      <span class="register-success-mark" aria-hidden="true">✓</span>
+      <p>Kontot är skapat. Vänligen logga in med ditt användarnamn och lösenord.</p>
+      <button type="button" class="button login-submit" id="register-success-login">Logga in</button>
+    </div>
     <p id="register-notice" role="status" aria-live="polite"></p>
     <div class="register-links"><button type="button" id="back-to-login">Till inloggning</button><a href="privacy.html" class="open-privacy-dialog">Läs om integritet</a></div>
   </dialog>
@@ -804,6 +815,8 @@
       const privacyContent = document.querySelector("#homepage-privacy-content");
       const notice = document.querySelector("#login-notice");
       const registerNotice = document.querySelector("#register-notice");
+      const registerSuccess = document.querySelector("#register-success");
+      let createdUsername = "";
       let authenticated = false;
 
       loginButton.addEventListener("click", () => dialog.showModal());
@@ -823,24 +836,36 @@
         }
         privacyDialog.showModal();
       }));
-      document.querySelector("#back-to-login").addEventListener("click", () => {
+      const openLoginDialog = () => {
         registerDialog.close();
-        requestAnimationFrame(() => dialog.showModal());
-      });
+        if (createdUsername) document.querySelector("#homepage-username").value = createdUsername;
+        requestAnimationFrame(() => {
+          dialog.showModal();
+          if (createdUsername) document.querySelector("#homepage-password").focus();
+        });
+      };
+      document.querySelector("#back-to-login").addEventListener("click", openLoginDialog);
+      document.querySelector("#register-success-login").addEventListener("click", openLoginDialog);
       document.querySelector("#homepage-register").addEventListener("submit", async event => {
         event.preventDefault();
         const form = event.currentTarget, fields = new FormData(form), button = document.querySelector("#register-submit");
+        const username = String(fields.get("username")).trim().toLowerCase();
         registerNotice.textContent = ""; registerNotice.dataset.tone = "";
         button.disabled = true; button.textContent = "Skapar konto…";
         try {
           await SpanskaAuth.publicApi("/api/register-parent", {
-            username: String(fields.get("username")).trim().toLowerCase(),
+            username,
             password: fields.get("password"),
             inviteCode: fields.get("inviteCode"),
             guardianConsent: fields.get("guardianConsent") === "on"
           });
-          registerNotice.textContent = "Kontot skapades. Du kan nu logga in.";
-          registerNotice.dataset.tone = "success";
+          createdUsername = username;
+          document.querySelector("#register-dialog").dataset.state = "success";
+          document.querySelector("#register-dialog-title").textContent = "Kontot är skapat";
+          document.querySelector("#register-dialog-copy").textContent = "Använd dina inloggningsuppgifter för att fortsätta.";
+          form.hidden = true;
+          registerSuccess.hidden = false;
+          registerNotice.textContent = "";
           form.reset();
         } catch (error) {
           registerNotice.textContent = error.message || "Kontot kunde inte skapas. Försök igen.";
