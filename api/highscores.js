@@ -43,9 +43,15 @@ module.exports=async(req,res)=>{
     }
     if(!method(req,res,"POST"))return;
     if(!["child","parent"].includes(ctx.profile.role))throw Object.assign(new Error("Endast inloggade konton kan spara spelresultat."),{status:403});
-    const {game,score,total=null}=req.body||{};
+    const {game,score,total=null,sessionId}=req.body||{};
     if(game==="quiz")throw Object.assign(new Error("Quizresultat verifieras och sparas av quizservern."),{status:403});
     if(!validResult(game,score,total))throw Error("Resultatet är ogiltigt.");
+    if(game==="sentence"){
+      if(typeof sessionId!=="string"||!UUID.test(sessionId))throw Error("Övningsrundan är ogiltig.");
+      const {data:session,error:se}=await ctx.client.from("sentence_practice_sessions").select("score,total,completed_at").eq("id",sessionId).eq("user_id",ctx.user.id).maybeSingle();
+      if(se)throw se;
+      if(!session||!session.completed_at||session.score!==score||session.total!==total)throw Object.assign(new Error("Resultatet matchar inte en avslutad övningsrunda."),{status:403});
+    }
     const {error}=await ctx.client.from("game_highscores").insert({user_id:ctx.user.id,game,score,total});
     if(error)throw error;
     return send(res,201,{ok:true});
