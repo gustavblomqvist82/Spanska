@@ -2,6 +2,7 @@ const {user}=require("./_lib/supabase");
 const {send,fail,method}=require("./_lib/http");
 
 const GAMES=new Set(["quiz","worm","sentence","spelling"]);
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 function validResult(game,score,total){
   if(!GAMES.has(game)||!Number.isInteger(score)||score<0||score>10000)return false;
   if(game==="worm")return total===null;
