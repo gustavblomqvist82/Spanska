@@ -2,11 +2,13 @@ const {user}=require("./_lib/supabase");
 const {send,fail,method}=require("./_lib/http");
 
 const GAMES=new Set(["quiz","worm","sentence","spelling"]);
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 function validResult(game,score,total){
   if(!GAMES.has(game)||!Number.isInteger(score)||score<0||score>10000)return false;
   if(game==="worm")return total===null;
   if(!Number.isInteger(total)||score>total)return false;
-  if(game==="sentence"||game==="spelling")return total===15;
+  if(game==="sentence")return total>0;
+  if(game==="spelling")return total===15;
   return false;
 }
 module.exports=async(req,res)=>{
@@ -26,18 +28,31 @@ module.exports=async(req,res)=>{
       if(pe)throw pe;
       const nicknames=new Map((profiles||[]).map(profile=>[profile.id,profile.nickname]));
       const best=new Map();
+      const rate=row=>(row.total||0)>0?row.score/row.total:row.score;
       for(const row of data||[]){
         const existing=best.get(row.user_id);
-        if(!existing||row.score>existing.score||(row.score===existing.score&&(row.total||0)>(existing.total||0)))best.set(row.user_id,row);
+        const better=game==="sentence"
+          ?(!existing||rate(row)>rate(existing)||(rate(row)===rate(existing)&&(row.total||0)>(existing.total||0)))
+          :(!existing||row.score>existing.score||(row.score===existing.score&&(row.total||0)>(existing.total||0)));
+        if(better)best.set(row.user_id,row);
       }
-      const scores=[...best.values()].sort((a,b)=>b.score-a.score||(b.total||0)-(a.total||0)||new Date(a.created_at)-new Date(b.created_at)).slice(0,5).map(row=>({nickname:nicknames.get(row.user_id)||"Spelare",score:row.score,total:row.total}));
+      const scores=[...best.values()].sort((a,b)=>game==="sentence"
+        ?rate(b)-rate(a)||(b.total||0)-(a.total||0)||new Date(a.created_at)-new Date(b.created_at)
+        :b.score-a.score||(b.total||0)-(a.total||0)||new Date(a.created_at)-new Date(b.created_at)
+      ).slice(0,5).map(row=>({nickname:nicknames.get(row.user_id)||"Spelare",score:row.score,total:row.total}));
       return send(res,200,{scores});
     }
     if(!method(req,res,"POST"))return;
     if(!["child","parent"].includes(ctx.profile.role))throw Object.assign(new Error("Endast inloggade konton kan spara spelresultat."),{status:403});
-    const {game,score,total=null}=req.body||{};
+    const {game,score,total=null,sessionId}=req.body||{};
     if(game==="quiz")throw Object.assign(new Error("Quizresultat verifieras och sparas av quizservern."),{status:403});
     if(!validResult(game,score,total))throw Error("Resultatet är ogiltigt.");
+    if(game==="sentence"){
+      if(typeof sessionId!=="string"||!UUID.test(sessionId))throw Error("Övningsrundan är ogiltig.");
+      const {data:session,error:se}=await ctx.client.from("sentence_practice_sessions").select("score,total,completed_at").eq("id",sessionId).eq("user_id",ctx.user.id).maybeSingle();
+      if(se)throw se;
+      if(!session||!session.completed_at||session.score!==score||session.total!==total)throw Object.assign(new Error("Resultatet matchar inte en avslutad övningsrunda."),{status:403});
+    }
     const {error}=await ctx.client.from("game_highscores").insert({user_id:ctx.user.id,game,score,total});
     if(error)throw error;
     return send(res,201,{ok:true});

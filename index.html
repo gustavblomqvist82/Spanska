@@ -195,6 +195,10 @@
     .sentence-answer.is-correct { border:2px solid #4d8056; background:#e7f1e2; box-shadow:0 0 0 4px #4d805620; }
     .sentence-answer.is-correct .sentence-token { border-color:#98b991; background:#fff; color:#285c43; }
     .sentence-outcome { margin:10px 0 0; color:var(--muted); }
+    .sentence-round-setting { display:flex; align-items:center; gap:12px; margin:18px 0 6px; }
+    .sentence-round-setting label { font-weight:750; }
+    .sentence-round-setting input { width:104px; padding:10px 12px; border:1px solid #d9d4c8; border-radius:10px; background:#fff; color:var(--ink); font:inherit; }
+    .sentence-round-hint { margin:0; color:var(--muted); font-size:.9rem; }
     .sentence-label { margin:18px 0 4px; color:var(--muted); font-size:.76rem; font-family:inherit; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
     .sentence-prompt { display:block; margin:0 0 18px; padding:17px 20px; border-left:4px solid var(--coral); border-radius:0 14px 14px 0; background:#f4ead5; color:var(--ink); font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.45rem,3.5vw,2rem); font-weight:600; line-height:1.25; }
     @media (max-width:720px) { .sentence-levels { grid-template-columns:1fr 1fr; } }
@@ -307,7 +311,7 @@
           <button class="card game-launcher" type="button" data-game="sentence" aria-expanded="false" aria-controls="sentence-panel">
           <span class="number">03</span><h3>Meningsuppbyggnad</h3><p>Dra spanska ord till rätt plats och bygg en korrekt mening.</p><span class="launcher-action">Öppna övningen <span aria-hidden="true">→</span></span>
         </button>
-          <div class="leaderboard" data-highscore-board="sentence" hidden aria-labelledby="sentence-leaderboard-title"><div class="leaderboard-head"><h3 id="sentence-leaderboard-title">Meningsbyggnadens topplista</h3></div><ol id="sentence-leaderboard" aria-live="polite"><li class="leaderboard-empty">Hämtar topplistan…</li></ol><p class="leaderboard-note">Bästa resultat bland inloggade spelare</p></div>
+          <div class="leaderboard" data-highscore-board="sentence" hidden aria-labelledby="sentence-leaderboard-title"><div class="leaderboard-head"><h3 id="sentence-leaderboard-title">Meningsbyggnadens topplista</h3></div><ol id="sentence-leaderboard" aria-live="polite"><li class="leaderboard-empty">Hämtar topplistan…</li></ol><p class="leaderboard-note">Bästa resultat bland inloggade spelare. Meningsuppbyggnad rankas efter andel rätt; vid lika andel går den längre rundan före.</p></div>
         </div>
         <div class="game-launch-row" data-game-row="spelling">
           <button class="card game-launcher" type="button" data-game="spelling" aria-expanded="false" aria-controls="spelling-panel">
@@ -362,6 +366,11 @@
           <button class="sentence-level" type="button" data-sentence-level="medium" aria-pressed="false">Medel</button>
           <button class="sentence-level" type="button" data-sentence-level="advanced" aria-pressed="false">Avancerad</button>
         </div>
+        <div class="sentence-round-setting">
+          <label for="sentence-round-count">Frågor i rundan</label>
+          <input id="sentence-round-count" type="number" min="1" max="60" value="15" inputmode="numeric" aria-describedby="sentence-round-hint">
+        </div>
+        <p class="sentence-round-hint" id="sentence-round-hint">Välj valfritt antal upp till nivåns alla meningar. Ett ändrat antal används vid nästa runda.</p>
         <p class="sentence-level-note">Nivåerna är webbplatsens egna träningssteg. De motsvarar inte årskurser, betyg eller skolans bedömning.</p>
         <p class="sentence-outcome" id="sentence-outcome" aria-live="polite"></p>
         <h4>Ord att välja</h4><div class="sentence-tray" id="sentence-tray" aria-label="Ord att välja"></div>
@@ -423,6 +432,7 @@
     let sentenceLevel='beginner', sentenceIndex=0, sentenceScore=0, sentenceLocked=false, sentenceSolved=false, sentenceSelected=null, sentenceAdvanceTimer=null, sentenceRoundItems=[], sentenceSessionId=null, sentenceTrackingReady=false, sentenceRoundComplete=false, sentenceSaving=false, sentencePendingAttemptId=null;
     const sentenceTray=document.querySelector('#sentence-tray'), sentenceAnswer=document.querySelector('#sentence-answer');
     const sentenceFeedback=document.querySelector('#sentence-feedback');
+    const sentenceRoundCountInput=document.querySelector('#sentence-round-count');
     const sentenceShuffle=items=>{const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;};
     const sentenceProgressApi=body=>SpanskaAuth.api('/api/sentence-progress',body);
     const makeSentenceToken=(word,index)=>{
@@ -471,11 +481,11 @@
       clearTimeout(sentenceAdvanceTimer); sentenceAdvanceTimer=null;
       const set=sentenceLevels[sentenceLevel], item=sentenceRoundItems[sentenceIndex]; if(!item)return;
       sentenceLocked=false; sentenceSolved=false; sentenceSaving=false; sentencePendingAttemptId=null; sentenceSelected=null; sentenceFeedback.textContent=''; sentenceFeedback.dataset.tone='';
-      document.querySelector('#sentence-count').textContent=set.title+' · Uppgift '+(sentenceIndex+1)+' av 15';
+      document.querySelector('#sentence-count').textContent=set.title+' · Uppgift '+(sentenceIndex+1)+' av '+sentenceRoundItems.length;
       document.querySelector('#sentence-score').textContent='Rätt: '+sentenceScore;
       document.querySelector('#sentence-title').textContent='Uppgift';
       document.querySelector('#sentence-prompt').textContent='Översätt: '+item.sv;
-      document.querySelector('#sentence-outcome').textContent=set.outcome;
+      document.querySelector('#sentence-outcome').textContent=set.outcome+' Tränar: '+set.focus;
       document.querySelector('#sentence-check').hidden=false;
       document.querySelector('#sentence-reset').textContent='Börja om';
       sentenceAnswer.classList.remove('is-correct'); sentenceAnswer.replaceChildren();
@@ -486,19 +496,19 @@
       sentenceRoundComplete=true;sentenceTrackingReady=false;sentenceLocked=true;clearTimeout(sentenceAdvanceTimer);sentenceAdvanceTimer=null;
       document.querySelector('#sentence-count').textContent='Rundan klar · '+sentenceLevels[sentenceLevel].title;
       document.querySelector('#sentence-check').hidden=true;document.querySelector('#sentence-reset').textContent='Spela en ny runda';
-      try{await sentenceProgressApi({action:'complete',sessionId:sentenceSessionId});await saveHighScore('sentence',sentenceScore,15);sentenceFeedback.textContent='Rundan klar! Du klarade '+sentenceScore+' av 15 uppgifter. Det här är ett övningsresultat, inte ett betyg. '+sentenceLevels[sentenceLevel].outcome;sentenceFeedback.dataset.tone='success';}
+      try{await sentenceProgressApi({action:'complete',sessionId:sentenceSessionId});await saveHighScore('sentence',sentenceScore,sentenceRoundItems.length,sentenceSessionId);sentenceFeedback.textContent='Rundan klar! Du klarade '+sentenceScore+' av '+sentenceRoundItems.length+' uppgifter. Det här är ett övningsresultat, inte ett betyg. '+sentenceLevels[sentenceLevel].outcome;sentenceFeedback.dataset.tone='success';}
       catch{sentenceFeedback.textContent='Rundan är klar, men sammanställningen kunde inte sparas just nu. Dina svar kan finnas kvar i historiken.';sentenceFeedback.dataset.tone='error';}
     };
     const startSentenceRound=async()=>{
       clearTimeout(sentenceAdvanceTimer);sentenceAdvanceTimer=null;
-      sentenceRoundItems=sentenceShuffle(sentenceLevels[sentenceLevel].sentences).slice(0,15);
+      const pool=sentenceLevels[sentenceLevel].sentences;sentenceRoundCountInput.max=String(pool.length);let requested=Number(sentenceRoundCountInput.value);if(!Number.isInteger(requested)||requested<1)requested=Math.min(15,pool.length);const roundSize=Math.min(pool.length,requested);sentenceRoundCountInput.value=String(roundSize);sentenceRoundItems=sentenceShuffle(pool).slice(0,roundSize);
       sentenceIndex=0;sentenceScore=0;sentenceLocked=true;sentenceSolved=false;sentenceSaving=false;sentenceRoundComplete=false;sentenceTrackingReady=false;sentencePendingAttemptId=null;sentenceSessionId=crypto.randomUUID();
       document.querySelectorAll('.sentence-level').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.sentenceLevel===sentenceLevel)));
       renderSentence();sentenceLocked=true;
       try{await sentenceProgressApi({action:'start',sessionId:sentenceSessionId,level:sentenceLevel,sentenceIds:sentenceRoundItems.map(item=>item.id)});sentenceTrackingReady=true;sentenceLocked=false;sentenceFeedback.textContent='';}
       catch{sentenceFeedback.textContent='Övningshistoriken kunde inte startas. Kontrollera anslutningen och försök igen.';sentenceFeedback.dataset.tone='error';}
     };
-    document.querySelectorAll('.sentence-level').forEach(button=>button.addEventListener('click',()=>{sentenceLevel=button.dataset.sentenceLevel;startSentenceRound();}));
+    document.querySelectorAll('.sentence-level').forEach(button=>button.addEventListener('click',()=>{sentenceLevel=button.dataset.sentenceLevel;const maximum=sentenceLevels[sentenceLevel].sentences.length;sentenceRoundCountInput.max=String(maximum);if(Number(sentenceRoundCountInput.value)>maximum)sentenceRoundCountInput.value=String(maximum);startSentenceRound();}));
     document.querySelector('#sentence-check').addEventListener('click',async()=>{
       if(sentenceLocked||sentenceSaving||sentenceRoundComplete||!sentenceTrackingReady)return;
       const item=sentenceRoundItems[sentenceIndex],actual=[...sentenceAnswer.children].map(token=>token.dataset.word).join(' '),correct=actual===item.es;
@@ -506,7 +516,7 @@
       try{await sentenceProgressApi({action:'answer',attemptId:sentencePendingAttemptId,sessionId:sentenceSessionId,level:sentenceLevel,sentenceId:item.id,correct});}
       catch{sentenceSaving=false;sentenceLocked=false;sentenceFeedback.textContent='Svaret kunde inte sparas. Kontrollera anslutningen och försök igen.';sentenceFeedback.dataset.tone='error';return;}
       sentencePendingAttemptId=null;sentenceSaving=false;
-      if(correct){sentenceScore++;sentenceSolved=true;sentenceLocked=true;sentenceAnswer.classList.add('is-correct');sentenceFeedback.textContent='✓ Rätt svar! '+item.es+'. Nästa mening...';sentenceFeedback.dataset.tone='success';document.querySelector('#sentence-score').textContent='Rätt: '+sentenceScore;sentenceAdvanceTimer=setTimeout(()=>{if(sentenceIndex===14)finishSentenceRound();else{sentenceIndex++;renderSentence();}},1200);}
+      if(correct){sentenceScore++;sentenceSolved=true;sentenceLocked=true;sentenceAnswer.classList.add('is-correct');sentenceFeedback.textContent='✓ Rätt svar! '+item.es+'. Nästa mening...';sentenceFeedback.dataset.tone='success';document.querySelector('#sentence-score').textContent='Rätt: '+sentenceScore;sentenceAdvanceTimer=setTimeout(()=>{if(sentenceIndex>=sentenceRoundItems.length-1)finishSentenceRound();else{sentenceIndex++;renderSentence();}},1200);}
       else{sentenceLocked=false;sentenceFeedback.textContent='Inte riktigt. Ändra ordningen och kontrollera meningen igen.';sentenceFeedback.dataset.tone='error';}
     });
     document.querySelector('#sentence-reset').addEventListener('click',()=>{if(sentenceRoundComplete){startSentenceRound();return;}if(sentenceSaving||sentenceLocked)return;renderSentence();});
@@ -637,10 +647,10 @@
       try { const data=await SpanskaAuth.api(`/api/highscores?game=${encodeURIComponent(game)}`,undefined,'GET');renderHighScores(game,data.scores||[]); }
       catch { renderHighScores(game,[]); }
     };
-    const saveHighScore = async (game, score, total = null) => {
+    const saveHighScore = async (game, score, total = null, sessionId = null) => {
       try {
         if(game==='quiz'){ await loadHighScores(game); return; }
-        await SpanskaAuth.api('/api/highscores',{game,score,total});
+        await SpanskaAuth.api('/api/highscores',{game,score,total,...(sessionId?{sessionId}:{})});
         await loadHighScores(game);
       } catch { const list=document.querySelector(`#${game}-leaderboard`); if(list)list.replaceChildren(Object.assign(document.createElement('li'),{className:'leaderboard-empty',textContent:'Resultatet kunde inte sparas just nu.'})); }
     };

@@ -68,12 +68,15 @@ create table if not exists public.sentence_practice_sessions (
  id uuid primary key,
  user_id uuid not null references public.profiles(id) on delete cascade,
  level text not null check (level in ('beginner','easy','medium','advanced')),
- sentence_ids text[] not null check (cardinality(sentence_ids)=15),
- score integer check (score is null or score between 0 and 15),
- total integer check (total is null or total=15),
+ sentence_ids text[] not null check (cardinality(sentence_ids)>0),
+ score integer check (score is null or score>=0),
+ total integer check (total is null or total>0),
  started_at timestamptz not null default now(),
  completed_at timestamptz,
- constraint sentence_session_completion_check check ((completed_at is null and score is null and total is null) or (completed_at is not null and score is not null and total=15)),
+ constraint sentence_session_completion_check check (
+  (completed_at is null and score is null and total is null) or
+  (completed_at is not null and score is not null and total is not null and score<=total and total=cardinality(sentence_ids))
+ ),
  constraint sentence_session_id_user_uq unique (id,user_id)
 );
 create index if not exists sentence_practice_sessions_user_level_idx on public.sentence_practice_sessions(user_id,level,started_at desc);
