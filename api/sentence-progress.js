@@ -52,7 +52,7 @@ module.exports=async(req,res)=>{try{
  }
  if(b.action==="complete"){
   if(typeof b.sessionId!=="string"||!UUID.test(b.sessionId))throw problem("Rundans ID är ogiltigt.");
-  const {data:session,error:se}=await ctx.client.from("sentence_practice_sessions").select("level,completed_at,score").eq("id",b.sessionId).eq("user_id",ctx.user.id).maybeSingle();if(se)throw se;if(!session)denied("Övningsrundan hittades inte för ditt konto.");if(session.completed_at)return send(res,200,{ok:true,score:session.score,total:15,alreadyCompleted:true});
+  const {data:session,error:se}=await ctx.client.from("sentence_practice_sessions").select("level,completed_at,score,sentence_ids").eq("id",b.sessionId).eq("user_id",ctx.user.id).maybeSingle();if(se)throw se;if(!session)denied("Övningsrundan hittades inte för ditt konto.");if(session.completed_at)return send(res,200,{ok:true,score:session.score,total:session.sentence_ids.length,alreadyCompleted:true});
   const {data:answers,error:ae}=await ctx.client.from("sentence_practice_attempts").select("sentence_id,is_correct").eq("session_id",b.sessionId).eq("user_id",ctx.user.id).eq("level",session.level);if(ae)throw ae;const rows=answers||[],answered=new Set(rows.map(a=>a.sentence_id));const total=session.sentence_ids.length;if(answered.size!==total)throw problem(`Alla ${total} meningar behöver besvaras innan rundan avslutas.`,409);const correct=new Set(rows.filter(a=>a.is_correct).map(a=>a.sentence_id));
   const {error}=await ctx.client.from("sentence_practice_sessions").update({score:correct.size,total,completed_at:new Date().toISOString()}).eq("id",b.sessionId).eq("user_id",ctx.user.id).is("completed_at",null);if(error)throw error;return send(res,200,{ok:true,score:correct.size,total});
  }
