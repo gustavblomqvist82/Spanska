@@ -338,10 +338,10 @@
         <h3 class="quiz-question" id="quiz-title">Testa dina spanska glosor</h3>
         <p class="quiz-hint" id="quiz-hint">Svara på frågor om spanska ord.</p>
         <div class="quiz-difficulties" role="group" aria-label="Välj svårighetsgrad" aria-describedby="quiz-level-outcome">
-          <button class="quiz-difficulty" type="button" data-difficulty="easy" aria-pressed="true">Lätt</button>
-          <button class="quiz-difficulty" type="button" data-difficulty="medium" aria-pressed="false">Medel</button>
-          <button class="quiz-difficulty" type="button" data-difficulty="hard" aria-pressed="false">Svår</button>
-          <button class="quiz-difficulty" type="button" data-difficulty="expert" aria-pressed="false">Expert</button>
+          <button class="quiz-difficulty" type="button" data-difficulty="easy" aria-pressed="true">Nybörjare</button>
+          <button class="quiz-difficulty" type="button" data-difficulty="medium" aria-pressed="false">Lätt</button>
+          <button class="quiz-difficulty" type="button" data-difficulty="hard" aria-pressed="false">Medel</button>
+          <button class="quiz-difficulty" type="button" data-difficulty="expert" aria-pressed="false">Avancerad</button>
         </div>
         <p class="quiz-level-outcome" id="quiz-level-outcome" aria-live="polite">Efter rundan har du tränat på att känna igen vanliga ord bland tre svarsalternativ.</p>
         <div class="quiz-answers" id="quiz-answers"></div>
@@ -545,7 +545,10 @@
       return shuffled;
     };
     const buildSpellingDeck=()=>{
-      const words=spellingLevels[spellingLevel].words;
+      const bankWords=HolaWordBank.getWords({spellingLevel})
+        .map(entry=>entry.spanish.trim().toLocaleLowerCase('es'))
+        .filter(word=>/^[a-záéíóúüñ]+$/u.test(word));
+      const words=[...new Set([...spellingLevels[spellingLevel].words,...bankWords])];
       const deck=[];
       while(deck.length<15){
         const pass=shuffleSpellingWords(words);
@@ -733,10 +736,10 @@
       expert: { choices: 4, similar: true, reverse: true }
     };
     const difficultyOutcomes = {
-      easy: 'Efter rundan har du tränat på att känna igen vanliga ord bland tre svarsalternativ.',
-      medium: 'Efter rundan har du tränat på att välja rätt översättning bland fyra svarsalternativ.',
-      hard: 'Efter rundan har du tränat på att skilja rätt översättning från ord inom närliggande ämnen.',
-      expert: 'Efter rundan har du tränat på att översätta ord från svenska till spanska och från spanska till svenska.'
+      easy: 'Efter rundan har du tränat på vanliga, konkreta ord och enkla översättningar.',
+      medium: 'Efter rundan har du tränat på att känna igen fler ord och välja mellan närliggande svar.',
+      hard: 'Efter rundan har du tränat på ett bredare ordförråd och fler ordtyper.',
+      expert: 'Efter rundan har du tränat på mer ovanliga ord och översättning i båda riktningarna.'
     };
     const updateDifficultyOutcome = () => {
       document.querySelector('#quiz-level-outcome').textContent = difficultyOutcomes[selectedDifficulty];
