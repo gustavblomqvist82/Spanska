@@ -562,6 +562,8 @@
     const spellingCheckButton=document.querySelector('#spelling-check');
     const spellingNextButton=document.querySelector('#spelling-next');
     const spellingReviewButton=document.querySelector('#spelling-review');
+    const spellingEntryControls=[...document.querySelectorAll('.spelling-toolbar, label[for="spelling-input"], #spelling-input, #spelling-letters')];
+    const setSpellingEntryVisible=visible=>spellingEntryControls.forEach(control=>{control.hidden=!visible;});
     const currentSpellingWord=()=>spellingPhase==='review'
       ?spellingMissed[spellingReviewIndex]?.word
       :spellingDeck[spellingIndex];
@@ -575,6 +577,7 @@
     };
     const showSpellingSummary=()=>{
       spellingPhase='summary';
+      setSpellingEntryVisible(false);
       document.querySelector('#spelling-count').textContent='Rundan klar!';
       document.querySelector('#spelling-title').textContent=`Du fick ${spellingScore} av 15 rätt!`;
       document.querySelector('#spelling-outcome').textContent=spellingLevels[spellingLevel].outcome;
@@ -590,6 +593,7 @@
     };
     const showSpellingReviewSummary=()=>{
       spellingPhase='reviewSummary';
+      setSpellingEntryVisible(false);
       document.querySelector('#spelling-count').textContent='Repetition klar!';
       document.querySelector('#spelling-title').textContent='Repetitionen är klar!';
       document.querySelector('#spelling-outcome').textContent=`Du stavade ${spellingReviewCorrect} av ${spellingMissed.length} repetitionsord rätt.`;
@@ -601,6 +605,7 @@
       spellingReviewButton.hidden=true;
     };
     const renderSpelling=()=>{
+      setSpellingEntryVisible(true);
       if(spellingPhase==='review'&&spellingReviewIndex>=spellingMissed.length){showSpellingReviewSummary();return;}
       spellingAnswered=false;spellingInput.value='';spellingFeedback.textContent='';spellingFeedback.dataset.tone='';
       const levelName={beginner:'Nybörjare',easy:'Lätt',medium:'Medel',advanced:'Avancerad'}[spellingLevel];
