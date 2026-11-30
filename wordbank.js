@@ -179,10 +179,17 @@
     medium: new Set(["butik","bil","tåg","tid","dag","natt","vecka","stor","liten","bra","dålig","vacker","glad","trött","varm","kall","möjlighet","erfarenhet","ansvar","utveckling","betydelse","anledning","beslut","framtid","miljö","hälsa","utbildning","bibliotekarie","trafik","försiktig","smutsig","aldrig","också","träd","sång"]),
     advanced: new Set(["snabb","jag","du","vi","röd","blå","grön","svart","vit","regn","öga","hand","huvud","hjärta","därför","varför","nästan","kanske","alltid","avlopp","skam","ålder","fabrik","byggnad","ren","mörk","farlig"])
   };
-  const spellingLevelWords = quizLevelWords;
+  const spellingLevelFor = entry => {
+    const word = entry.spanish.trim().toLocaleLowerCase('es');
+    if (!/^[a-záéíóúüñ]+$/u.test(word)) return null;
+    if (word.includes('ü') || word.length >= 10 || /rr|guit|guer/u.test(word)) return 'advanced';
+    if (/[áéíóú]/u.test(word) || word.length >= 8) return 'medium';
+    if (word.length >= 5) return 'easy';
+    return 'beginner';
+  };
   entries.forEach(entry => {
     entry.quizLevel = Object.keys(quizLevelWords).find(level => quizLevelWords[level].has(entry.id));
-    entry.spellingLevel = Object.keys(spellingLevelWords).find(level => spellingLevelWords[level].has(entry.id));
+    entry.spellingLevel = spellingLevelFor(entry);
   });
 
   const copy = (entry) => ({ ...entry, sourceEntryId: sourceEntryIds[entry.id] });
