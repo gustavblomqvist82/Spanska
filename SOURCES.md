@@ -49,7 +49,7 @@ HolaWordBank.getRandomWord({ level: 'A1', excludeId: 'vatten' });
 HolaWordBank.getDistractors('vatten', 3, { topic: 'mat och dryck' });
 ```
 
-`getWords` och slumpmetoderna returnerar nya objekt, så spel kan sortera eller ändra sina kopior utan att ändra den gemensamma ordlistan. Varje objekt innehåller `id`, `sourceEntryId`, `swedish`, `spanish`, `partOfSpeech`, `topic`, `level`, `quizLevel` och `spellingLevel`. Quiz- och stavningsnivåerna är webbplatsens egna urval, inte officiella skolår eller CEFR-nivåer. Stavningsspelet kombinerar enordsöversättningar från ordlistan med de redan dokumenterade redaktionella stavningsorden; fraser och ord med interpunktion filtreras bort från den automatiska delen.
+`getWords` och slumpmetoderna returnerar nya objekt, så spel kan sortera eller ändra sina kopior utan att ändra den gemensamma ordlistan. Varje objekt innehåller `id`, `sourceEntryId`, `swedish`, `spanish`, `partOfSpeech`, `topic`, `level`, `quizLevel` och `spellingLevel`. Quiznivåerna är webbplatsens eget redaktionella orduurval. Stavningsspelets nivåetikett beräknas separat från enordsformens längd och stavningsdrag: ü, ord med minst tio bokstäver och utvalda konsonantgrupper (rr, guit och guer) ger Avancerad; accenttecken eller ord med åtta–nio bokstäver ger Medel; ord med fem–sju bokstäver ger Lätt och kortare ord Nybörjare. Stavningsspelet kombinerar de nivåtaggade enordsformerna med de redan dokumenterade redaktionella stavningsorden. Fraser och former med interpunktion får ingen automatisk stavningsnivå. Alla nivåer är webbplatsens egna träningssteg, inte officiella skolår eller CEFR-nivåer.
 
 
 ## Egna övningsexempel: meningsbyggnad och stavning
