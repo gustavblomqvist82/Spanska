@@ -220,6 +220,7 @@
     .spelling-letter { min-width:43px; padding:7px 9px; border:1px solid #e2dccf; border-radius:9px; background:white; color:var(--ink); font:inherit; font-weight:700; cursor:pointer; }
     .spelling-letter:hover { border-color:var(--green); background:#f2f8f2; }
     .spelling-feedback { min-height:30px; margin:15px 0 0; font-weight:750; }
+    #spelling-review { margin:8px 0 0 10px; }
     .spelling-feedback[data-tone="success"] { color:var(--green); }
     .spelling-feedback[data-tone="error"] { color:#a44735; }
     .spelling-outcome { margin:10px 0 0; color:var(--muted); }
@@ -337,10 +338,10 @@
         <h3 class="quiz-question" id="quiz-title">Testa dina spanska glosor</h3>
         <p class="quiz-hint" id="quiz-hint">Svara på frågor om spanska ord.</p>
         <div class="quiz-difficulties" role="group" aria-label="Välj svårighetsgrad" aria-describedby="quiz-level-outcome">
-          <button class="quiz-difficulty" type="button" data-difficulty="easy" aria-pressed="true">Lätt</button>
-          <button class="quiz-difficulty" type="button" data-difficulty="medium" aria-pressed="false">Medel</button>
-          <button class="quiz-difficulty" type="button" data-difficulty="hard" aria-pressed="false">Svår</button>
-          <button class="quiz-difficulty" type="button" data-difficulty="expert" aria-pressed="false">Expert</button>
+          <button class="quiz-difficulty" type="button" data-difficulty="easy" aria-pressed="true">Nybörjare</button>
+          <button class="quiz-difficulty" type="button" data-difficulty="medium" aria-pressed="false">Lätt</button>
+          <button class="quiz-difficulty" type="button" data-difficulty="hard" aria-pressed="false">Medel</button>
+          <button class="quiz-difficulty" type="button" data-difficulty="expert" aria-pressed="false">Avancerad</button>
         </div>
         <p class="quiz-level-outcome" id="quiz-level-outcome" aria-live="polite">Efter rundan har du tränat på att känna igen vanliga ord bland tre svarsalternativ.</p>
         <div class="quiz-answers" id="quiz-answers"></div>
@@ -408,7 +409,7 @@
           <div class="spelling-letter-row" aria-label="Små bokstäver"><button class="spelling-letter" type="button" data-letter="á">á</button><button class="spelling-letter" type="button" data-letter="é">é</button><button class="spelling-letter" type="button" data-letter="í">í</button><button class="spelling-letter" type="button" data-letter="ó">ó</button><button class="spelling-letter" type="button" data-letter="ú">ú</button><button class="spelling-letter" type="button" data-letter="ü">ü</button><button class="spelling-letter" type="button" data-letter="ñ">ñ</button></div>
           <div class="spelling-letter-row" aria-label="Versaler"><button class="spelling-letter" type="button" data-letter="Á">Á</button><button class="spelling-letter" type="button" data-letter="É">É</button><button class="spelling-letter" type="button" data-letter="Í">Í</button><button class="spelling-letter" type="button" data-letter="Ó">Ó</button><button class="spelling-letter" type="button" data-letter="Ú">Ú</button><button class="spelling-letter" type="button" data-letter="Ü">Ü</button><button class="spelling-letter" type="button" data-letter="Ñ">Ñ</button></div>
         </div>
-        <div class="sentence-actions"><button class="button" id="spelling-check" type="button">Kontrollera</button><button class="button" id="spelling-next" type="button" hidden>Nästa ord</button></div>
+        <div class="sentence-actions"><button class="button" id="spelling-check" type="button">Kontrollera</button><button class="button" id="spelling-next" type="button" hidden>Nästa ord</button><button class="button" id="spelling-review" type="button" hidden>Öva missade ord</button></div>
         <p class="spelling-feedback" id="spelling-feedback" aria-live="polite"></p>
       </div>
       
@@ -535,58 +536,160 @@
       medium: { outcome:'Efter den här nivån kan du skriva ord med accenttecken och känna igen stavningsmönster som b/v, c/s/z och g/j. Uttalet av c, s och z varierar mellan dialekter.', words:['árbol','también','zapato','jirafa','ventana','canción','sopa','gato'] },
       advanced: { outcome:'Efter den här nivån kan du stava längre ord med flera utmaningar, accenter och ü.', words:['vergüenza','pingüino','averiguación','desagüe','antigüedad','lingüística'] }
     };
-    let spellingLevel='beginner', spellingIndex=0, spellingScore=0, spellingAnswered=false;
+    const shuffleSpellingWords=words=>{
+      const shuffled=words.slice();
+      for(let i=shuffled.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+      }
+      return shuffled;
+    };
+    const buildSpellingDeck=()=>{
+      const bankWords=HolaWordBank.getWords({spellingLevel})
+        .map(entry=>entry.spanish.trim().toLocaleLowerCase('es'))
+        .filter(word=>/^[a-záéíóúüñ]+$/u.test(word));
+      const words=[...new Set([...spellingLevels[spellingLevel].words,...bankWords])];
+      const deck=[];
+      while(deck.length<15){
+        const pass=shuffleSpellingWords(words);
+        if(deck.length>0&&pass.length>1&&pass[0]===deck[deck.length-1]){
+          [pass[0],pass[1]]=[pass[1],pass[0]];
+        }
+        deck.push(...pass);
+      }
+      return deck.slice(0,15);
+    };
+    let spellingLevel='beginner', spellingIndex=0, spellingScore=0, spellingAnswered=false, spellingDeck=[], spellingMissed=[], spellingReviewIndex=0, spellingReviewCorrect=0, spellingPhase='round';
     const spellingInput=document.querySelector('#spelling-input');
     const spellingFeedback=document.querySelector('#spelling-feedback');
-    const currentSpellingWord=()=>spellingLevels[spellingLevel].words[spellingIndex%spellingLevels[spellingLevel].words.length];
+    const spellingCheckButton=document.querySelector('#spelling-check');
+    const spellingNextButton=document.querySelector('#spelling-next');
+    const spellingReviewButton=document.querySelector('#spelling-review');
+    const spellingEntryControls=[...document.querySelectorAll('.spelling-toolbar, label[for="spelling-input"], #spelling-input, #spelling-letters')];
+    const setSpellingEntryVisible=visible=>spellingEntryControls.forEach(control=>{control.hidden=!visible;});
+    const currentSpellingWord=()=>spellingPhase==='review'
+      ?spellingMissed[spellingReviewIndex]?.word
+      :spellingDeck[spellingIndex];
     const speakSpellingWord=()=>{
       const word=currentSpellingWord();
+      if(!word)return;
       if(!('speechSynthesis' in window)){spellingFeedback.textContent='Uppläsning stöds inte i den här webbläsaren.';spellingFeedback.dataset.tone='error';return;}
       window.speechSynthesis.cancel();
-      const utterance=new SpeechSynthesisUtterance(word); utterance.lang='es-MX'; utterance.rate=.78;
+      const utterance=new SpeechSynthesisUtterance(word);utterance.lang='es-MX';utterance.rate=.78;
       window.speechSynthesis.speak(utterance);
     };
-    const renderSpelling=()=>{
-      spellingAnswered=false; spellingInput.value=''; spellingFeedback.textContent=''; spellingFeedback.dataset.tone='';
-      document.querySelector('#spelling-count').textContent=({beginner:'Nybörjare',easy:'Lätt',medium:'Medel',advanced:'Avancerad'})[spellingLevel]+' · Uppgift '+(spellingIndex+1)+' av 15';
-      document.querySelector('#spelling-score').textContent='Rätt: '+spellingScore;
+    const showSpellingSummary=()=>{
+      spellingPhase='summary';
+      setSpellingEntryVisible(false);
+      document.querySelector('#spelling-count').textContent='Rundan klar!';
+      document.querySelector('#spelling-title').textContent=`Du fick ${spellingScore} av 15 rätt!`;
       document.querySelector('#spelling-outcome').textContent=spellingLevels[spellingLevel].outcome;
-      document.querySelector('#spelling-check').hidden=false; document.querySelector('#spelling-next').hidden=true;
+      spellingFeedback.textContent=spellingMissed.length
+        ?`${spellingMissed.length} ord att öva vidare på. Du kan repetera dem innan du börjar en ny runda.`
+        :'Alla ord rätt på första försöket. ¡Excelente!';
+      spellingFeedback.dataset.tone=spellingMissed.length?'error':'success';
+      spellingCheckButton.hidden=true;
+      spellingNextButton.hidden=false;
+      spellingNextButton.textContent='Ny runda';
+      spellingReviewButton.hidden=spellingMissed.length===0;
+      spellingReviewButton.textContent=spellingMissed.length===1?'Öva det missade ordet':`Öva ${spellingMissed.length} missade ord`;
+    };
+    const showSpellingReviewSummary=()=>{
+      spellingPhase='reviewSummary';
+      setSpellingEntryVisible(false);
+      document.querySelector('#spelling-count').textContent='Repetition klar!';
+      document.querySelector('#spelling-title').textContent='Repetitionen är klar!';
+      document.querySelector('#spelling-outcome').textContent=`Du stavade ${spellingReviewCorrect} av ${spellingMissed.length} repetitionsord rätt.`;
+      spellingFeedback.textContent='Repetitionen ändrar inte rundans poäng eller highscore.';
+      spellingFeedback.dataset.tone='success';
+      spellingCheckButton.hidden=true;
+      spellingNextButton.hidden=false;
+      spellingNextButton.textContent='Tillbaka till resultatet';
+      spellingReviewButton.hidden=true;
+    };
+    const renderSpelling=()=>{
+      setSpellingEntryVisible(true);
+      if(spellingPhase==='review'&&spellingReviewIndex>=spellingMissed.length){showSpellingReviewSummary();return;}
+      spellingAnswered=false;spellingInput.value='';spellingFeedback.textContent='';spellingFeedback.dataset.tone='';
+      const levelName={beginner:'Nybörjare',easy:'Lätt',medium:'Medel',advanced:'Avancerad'}[spellingLevel];
+      if(spellingPhase==='review'){
+        document.querySelector('#spelling-count').textContent=`Repetition ${spellingReviewIndex+1} av ${spellingMissed.length}`;
+        document.querySelector('#spelling-title').textContent='Öva ordet igen';
+        document.querySelector('#spelling-outcome').textContent='Lyssna och skriv ordet en gång till. Repetitionen påverkar inte rundresultatet.';
+      }else{
+        document.querySelector('#spelling-count').textContent=levelName+' · Uppgift '+(spellingIndex+1)+' av 15';
+        document.querySelector('#spelling-title').textContent='Hör ordet och skriv det';
+        document.querySelector('#spelling-score').textContent='Rätt på första försöket: '+spellingScore;
+        document.querySelector('#spelling-outcome').textContent=spellingLevels[spellingLevel].outcome+' Accenter och ü räknas i stavningen.';
+      }
+      spellingCheckButton.hidden=false;spellingNextButton.hidden=true;
+      spellingReviewButton.hidden=true;
+    };
+    const startSpellingRound=()=>{
+      spellingPhase='round';spellingIndex=0;spellingScore=0;spellingMissed=[];spellingReviewIndex=0;spellingReviewCorrect=0;
+      spellingDeck=buildSpellingDeck();
+      document.querySelector('#spelling-score').textContent='Rätt på första försöket: 0';
+      renderSpelling();
     };
     document.querySelectorAll('.spelling-level').forEach(button=>button.addEventListener('click',()=>{
-      spellingLevel=button.dataset.spellingLevel; spellingIndex=0; spellingScore=0;
+      spellingLevel=button.dataset.spellingLevel;
       document.querySelectorAll('.spelling-level').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
-      renderSpelling();
+      startSpellingRound();
     }));
-    document.querySelector('#spelling-play').addEventListener('click',()=>{renderSpelling();speakSpellingWord();});
+    document.querySelector('#spelling-play').addEventListener('click',speakSpellingWord);
     document.querySelector('#spelling-repeat').addEventListener('click',speakSpellingWord);
     document.querySelectorAll('.spelling-letter').forEach(button=>button.addEventListener('click',()=>{
-      const start=spellingInput.selectionStart??spellingInput.value.length, end=spellingInput.selectionEnd??start;
-      spellingInput.setRangeText(button.dataset.letter,start,end,'end'); spellingInput.focus();
+      const start=spellingInput.selectionStart??spellingInput.value.length,end=spellingInput.selectionEnd??start;
+      spellingInput.setRangeText(button.dataset.letter,start,end,'end');spellingInput.focus();
     }));
     const checkSpelling=()=>{
-      if(spellingAnswered)return;
+      if(spellingAnswered||!['round','review'].includes(spellingPhase))return;
       const answer=spellingInput.value.trim().normalize('NFC');
+      if(!answer){spellingFeedback.textContent='Skriv ordet innan du kontrollerar.';spellingFeedback.dataset.tone='error';return;}
       const correct=currentSpellingWord().normalize('NFC');
       spellingAnswered=true;
-      if(answer.toLocaleLowerCase('es')===correct.toLocaleLowerCase('es')){
-        spellingScore++; spellingFeedback.textContent='Rätt stavat: '+correct+'.'; spellingFeedback.dataset.tone='success';
-      } else {
-        let explanation='';
-        if(/[áéíóú]/.test(correct)) explanation=' Accenten ska stå på '+correct.match(/[áéíóú]/)[0]+'.';
-        if(correct.includes('ü')) explanation+=' Ü-markeringen visar att u:et uttalas i güe eller güi.';
-        spellingFeedback.textContent='Rätt stavning är '+correct+'.'+explanation; spellingFeedback.dataset.tone='error';
+      const isCorrect=answer.toLocaleLowerCase('es')===correct.toLocaleLowerCase('es');
+      if(spellingPhase==='review'){
+        if(isCorrect){spellingReviewCorrect++;spellingFeedback.textContent='Rätt stavat! Du mindes ordet.';spellingFeedback.dataset.tone='success';}
+        else{spellingFeedback.textContent='Rätt stavning är '+correct+'.';spellingFeedback.dataset.tone='error';}
+        spellingNextButton.hidden=false;
+        spellingNextButton.textContent=spellingReviewIndex===spellingMissed.length-1?'Visa repetitionsresultat':'Nästa repetitionsord';
+        spellingCheckButton.hidden=true;
+        return;
       }
-      document.querySelector('#spelling-score').textContent='Rätt: '+spellingScore;
-      const spellingRoundComplete=spellingIndex===14;
-      if(spellingRoundComplete){saveHighScore('spelling',spellingScore,15);spellingFeedback.textContent+=' Rundan är klar!';}
-      document.querySelector('#spelling-check').hidden=true; document.querySelector('#spelling-next').hidden=false;
-      document.querySelector('#spelling-next').textContent=spellingRoundComplete?'Ny runda':'Nästa ord';
+      if(isCorrect){
+        spellingScore++;spellingFeedback.textContent='Rätt stavat på första försöket: '+correct+'.';spellingFeedback.dataset.tone='success';
+      }else{
+        spellingMissed.push({word:correct,answer});
+        let explanation='';
+        if(/[áéíóú]/.test(correct))explanation=' Accenten ska stå på '+correct.match(/[áéíóú]/)[0]+'.';
+        if(correct.includes('ü'))explanation+=' Ü-markeringen visar att u:et uttalas i güe eller güi.';
+        spellingFeedback.textContent='Rätt stavning är '+correct+'.'+explanation+' Du kan öva på ordet igen efter rundan.';
+        spellingFeedback.dataset.tone='error';
+      }
+      document.querySelector('#spelling-score').textContent='Rätt på första försöket: '+spellingScore;
+      spellingCheckButton.hidden=true;
+      spellingNextButton.hidden=false;
+      const roundComplete=spellingIndex===14;
+      spellingNextButton.textContent=roundComplete?'Visa resultat':'Nästa ord';
+      if(roundComplete)saveHighScore('spelling',spellingScore,15);
     };
-    document.querySelector('#spelling-check').addEventListener('click',checkSpelling);
+    spellingCheckButton.addEventListener('click',checkSpelling);
     spellingInput.addEventListener('keydown',event=>{if(event.key==='Enter')checkSpelling();});
-    document.querySelector('#spelling-next').addEventListener('click',()=>{if(spellingIndex===14){spellingIndex=0;spellingScore=0;}else spellingIndex++;renderSpelling();speakSpellingWord();});
-    renderSpelling();
+    spellingNextButton.addEventListener('click',()=>{
+      if(spellingPhase==='summary'){startSpellingRound();return;}
+      if(spellingPhase==='reviewSummary'){showSpellingSummary();return;}
+      if(spellingPhase==='review'){
+        spellingReviewIndex++;renderSpelling();if(spellingPhase==='review')speakSpellingWord();return;
+      }
+      if(spellingIndex===14){showSpellingSummary();return;}
+      spellingIndex++;renderSpelling();speakSpellingWord();
+    });
+    spellingReviewButton.addEventListener('click',()=>{
+      if(!spellingMissed.length)return;
+      spellingPhase='review';spellingReviewIndex=0;spellingReviewCorrect=0;renderSpelling();speakSpellingWord();
+    });
+    startSpellingRound();
 
     const canvas = document.querySelector('#worm-board');
     const ctx = canvas.getContext('2d');
@@ -633,10 +736,10 @@
       expert: { choices: 4, similar: true, reverse: true }
     };
     const difficultyOutcomes = {
-      easy: 'Efter rundan har du tränat på att känna igen vanliga ord bland tre svarsalternativ.',
-      medium: 'Efter rundan har du tränat på att välja rätt översättning bland fyra svarsalternativ.',
-      hard: 'Efter rundan har du tränat på att skilja rätt översättning från ord inom närliggande ämnen.',
-      expert: 'Efter rundan har du tränat på att översätta ord från svenska till spanska och från spanska till svenska.'
+      easy: 'Efter rundan har du tränat på vanliga, konkreta ord och enkla översättningar.',
+      medium: 'Efter rundan har du tränat på att känna igen fler ord och välja mellan närliggande svar.',
+      hard: 'Efter rundan har du tränat på ett bredare ordförråd och fler ordtyper.',
+      expert: 'Efter rundan har du tränat på mer ovanliga ord och översättning i båda riktningarna.'
     };
     const updateDifficultyOutcome = () => {
       document.querySelector('#quiz-level-outcome').textContent = difficultyOutcomes[selectedDifficulty];
