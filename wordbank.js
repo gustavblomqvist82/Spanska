@@ -68,7 +68,92 @@
     { id: 'öga', swedish: 'Öga', spanish: 'ojo', partOfSpeech: 'substantiv', topic: 'kroppen', level: 'A1' },
     { id: 'hand', swedish: 'Hand', spanish: 'mano', partOfSpeech: 'substantiv', topic: 'kroppen', level: 'A1' },
     { id: 'huvud', swedish: 'Huvud', spanish: 'cabeza', partOfSpeech: 'substantiv', topic: 'kroppen', level: 'A1' },
-    { id: 'hjärta', swedish: 'Hjärta', spanish: 'corazón', partOfSpeech: 'substantiv', topic: 'kroppen', level: 'A1' }
+    { id: 'hjärta', swedish: 'Hjärta', spanish: 'corazón', partOfSpeech: 'substantiv', topic: 'kroppen', level: 'A1' },
+    { id: "bord", swedish: "Bord", spanish: "mesa", partOfSpeech: "substantiv", topic: "hem", level: 'A1' },
+    { id: "stol", swedish: "Stol", spanish: "silla", partOfSpeech: "substantiv", topic: "hem", level: 'A1' },
+    { id: "dörr", swedish: "Dörr", spanish: "puerta", partOfSpeech: "substantiv", topic: "hem", level: 'A1' },
+    { id: "säng", swedish: "Säng", spanish: "cama", partOfSpeech: "substantiv", topic: "hem", level: 'A1' },
+    { id: "rum", swedish: "Rum", spanish: "habitación", partOfSpeech: "substantiv", topic: "hem", level: 'A1' },
+    { id: "kök", swedish: "Kök", spanish: "cocina", partOfSpeech: "substantiv", topic: "hem", level: 'A1' },
+    { id: "fönster", swedish: "Fönster", spanish: "ventana", partOfSpeech: "substantiv", topic: "hem", level: 'A1' },
+    { id: "spegel", swedish: "Spegel", spanish: "espejo", partOfSpeech: "substantiv", topic: "hem", level: 'A1' },
+    { id: "skog", swedish: "Skog", spanish: "bosque", partOfSpeech: "substantiv", topic: "natur", level: 'A1' },
+    { id: "hav", swedish: "Hav", spanish: "mar", partOfSpeech: "substantiv", topic: "natur", level: 'A1' },
+    { id: "strand", swedish: "Strand", spanish: "playa", partOfSpeech: "substantiv", topic: "natur", level: 'A1' },
+    { id: "berg", swedish: "Berg", spanish: "montaña", partOfSpeech: "substantiv", topic: "natur", level: 'A1' },
+    { id: "snö", swedish: "Snö", spanish: "nieve", partOfSpeech: "substantiv", topic: "natur", level: 'A1' },
+    { id: "fågel", swedish: "Fågel", spanish: "pájaro", partOfSpeech: "substantiv", topic: "djur", level: 'A1' },
+    { id: "häst", swedish: "Häst", spanish: "caballo", partOfSpeech: "substantiv", topic: "djur", level: 'A1' },
+    { id: "trappa", swedish: "Trappa", spanish: "escalera", partOfSpeech: "substantiv", topic: "hem", level: 'A1' },
+    { id: "golv", swedish: "Golv", spanish: "suelo", partOfSpeech: "substantiv", topic: "hem", level: 'A1' },
+    { id: "tak", swedish: "Tak", spanish: "techo", partOfSpeech: "substantiv", topic: "hem", level: 'A1' },
+    { id: "matta", swedish: "Matta", spanish: "alfombra", partOfSpeech: "substantiv", topic: "hem", level: 'A1' },
+    { id: "gris", swedish: "Gris", spanish: "cerdo", partOfSpeech: "substantiv", topic: "djur", level: 'A1' },
+    { id: "kanin", swedish: "Kanin", spanish: "conejo", partOfSpeech: "substantiv", topic: "djur", level: 'A1' },
+    { id: "bi", swedish: "Bi", spanish: "abeja", partOfSpeech: "substantiv", topic: "djur", level: 'A1' },
+    { id: "fjäril", swedish: "Fjäril", spanish: "mariposa", partOfSpeech: "substantiv", topic: "djur", level: 'A1' },
+    { id: "blomma", swedish: "Blomma", spanish: "flor", partOfSpeech: "substantiv", topic: "natur", level: 'A1' },
+    { id: "penna", swedish: "Penna", spanish: "pluma", partOfSpeech: "substantiv", topic: "skola", level: 'A1' },
+    { id: "elev", swedish: "Elev", spanish: "alumno", partOfSpeech: "substantiv", topic: "skola", level: 'A1' },
+    { id: "läxa", swedish: "Läxa", spanish: "tarea", partOfSpeech: "substantiv", topic: "skola", level: 'A1' },
+    { id: "fråga", swedish: "Fråga", spanish: "pregunta", partOfSpeech: "substantiv", topic: "vardagsord", level: 'A1' },
+    { id: "svar", swedish: "Svar", spanish: "respuesta", partOfSpeech: "substantiv", topic: "vardagsord", level: 'A1' },
+    { id: "ljus", swedish: "Ljus", spanish: "luz", partOfSpeech: "substantiv", topic: "hem", level: 'A1' },
+    { id: "lärare", swedish: "Lärare", spanish: "maestro", partOfSpeech: "substantiv", topic: "skola", level: 'A1' },
+    { id: "ko", swedish: "Ko", spanish: "vaca", partOfSpeech: "substantiv", topic: "djur", level: 'A1' },
+    { id: "pengar", swedish: "Pengar", spanish: "dinero", partOfSpeech: "substantiv", topic: "vardagsord", level: 'A1' },
+    { id: "kläder", swedish: "Kläder", spanish: "ropa", partOfSpeech: "substantiv", topic: "kläder", level: 'A1' },
+    { id: "jacka", swedish: "Jacka", spanish: "chaqueta", partOfSpeech: "substantiv", topic: "kläder", level: 'A1' },
+    { id: "klänning", swedish: "Klänning", spanish: "vestido", partOfSpeech: "substantiv", topic: "kläder", level: 'A1' },
+    { id: "arbete", swedish: "Arbete", spanish: "trabajo", partOfSpeech: "substantiv", topic: "vardagsord", level: 'A1' },
+    { id: "bibliotek", swedish: "Bibliotek", spanish: "biblioteca", partOfSpeech: "substantiv", topic: "platser", level: 'A1' },
+    { id: "granne", swedish: "Granne", spanish: "vecino", partOfSpeech: "substantiv", topic: "människor", level: 'A1' },
+    { id: "frukt", swedish: "Frukt", spanish: "fruta", partOfSpeech: "substantiv", topic: "mat och dryck", level: 'A1' },
+    { id: "cykel", swedish: "Cykel", spanish: "bicicleta", partOfSpeech: "substantiv", topic: "transport", level: 'A1' },
+    { id: "kudde", swedish: "Kudde", spanish: "almohada", partOfSpeech: "substantiv", topic: "hem", level: 'A1' },
+    { id: "tand", swedish: "Tand", spanish: "diente", partOfSpeech: "substantiv", topic: "kroppen", level: 'A1' },
+    { id: "mun", swedish: "Mun", spanish: "boca", partOfSpeech: "substantiv", topic: "kroppen", level: 'A1' },
+    { id: "näsa", swedish: "Näsa", spanish: "nariz", partOfSpeech: "substantiv", topic: "kroppen", level: 'A1' },
+    { id: "ansikte", swedish: "Ansikte", spanish: "cara", partOfSpeech: "substantiv", topic: "kroppen", level: 'A1' },
+    { id: "nyckel", swedish: "Nyckel", spanish: "llave", partOfSpeech: "substantiv", topic: "hem", level: 'A1' },
+    { id: "park", swedish: "Park", spanish: "parque", partOfSpeech: "substantiv", topic: "platser", level: 'A1' },
+    { id: "gitarr", swedish: "Gitarr", spanish: "guitarra", partOfSpeech: "substantiv", topic: "fritid", level: 'A1' },
+    { id: "krig", swedish: "Krig", spanish: "guerra", partOfSpeech: "substantiv", topic: "vardagsord", level: 'A1' },
+    { id: "sko", swedish: "Sko", spanish: "zapato", partOfSpeech: "substantiv", topic: "kläder", level: 'A1' },
+    { id: "giraff", swedish: "Giraff", spanish: "jirafa", partOfSpeech: "substantiv", topic: "djur", level: 'A1' },
+    { id: "soppa", swedish: "Soppa", spanish: "sopa", partOfSpeech: "substantiv", topic: "mat och dryck", level: 'A1' },
+    { id: "möjlighet", swedish: "Möjlighet", spanish: "posibilidad", partOfSpeech: "substantiv", topic: "vardagsord", level: 'A1' },
+    { id: "erfarenhet", swedish: "Erfarenhet", spanish: "experiencia", partOfSpeech: "substantiv", topic: "vardagsord", level: 'A1' },
+    { id: "ansvar", swedish: "Ansvar", spanish: "responsabilidad", partOfSpeech: "substantiv", topic: "vardagsord", level: 'A1' },
+    { id: "utveckling", swedish: "Utveckling", spanish: "desarrollo", partOfSpeech: "substantiv", topic: "vardagsord", level: 'A1' },
+    { id: "betydelse", swedish: "Betydelse", spanish: "significado", partOfSpeech: "substantiv", topic: "vardagsord", level: 'A1' },
+    { id: "anledning", swedish: "Anledning", spanish: "motivo", partOfSpeech: "substantiv", topic: "vardagsord", level: 'A1' },
+    { id: "beslut", swedish: "Beslut", spanish: "decisión", partOfSpeech: "substantiv", topic: "vardagsord", level: 'A1' },
+    { id: "framtid", swedish: "Framtid", spanish: "futuro", partOfSpeech: "substantiv", topic: "tid", level: 'A1' },
+    { id: "miljö", swedish: "Miljö", spanish: "entorno", partOfSpeech: "substantiv", topic: "natur", level: 'A1' },
+    { id: "hälsa", swedish: "Hälsa", spanish: "salud", partOfSpeech: "substantiv", topic: "kroppen", level: 'A1' },
+    { id: "utbildning", swedish: "Utbildning", spanish: "educación", partOfSpeech: "substantiv", topic: "skola", level: 'A1' },
+    { id: "bibliotekarie", swedish: "Bibliotekarie", spanish: "bibliotecario", partOfSpeech: "substantiv", topic: "skola", level: 'A1' },
+    { id: "trafik", swedish: "Trafik", spanish: "tráfico", partOfSpeech: "substantiv", topic: "transport", level: 'A1' },
+    { id: "försiktig", swedish: "Försiktig", spanish: "cuidadoso", partOfSpeech: "adjektiv", topic: "beskrivningar", level: 'A1' },
+    { id: "smutsig", swedish: "Smutsig", spanish: "sucio", partOfSpeech: "adjektiv", topic: "beskrivningar", level: 'A1' },
+    { id: "aldrig", swedish: "Aldrig", spanish: "nunca", partOfSpeech: "adverb", topic: "vardagsord", level: 'A1' },
+    { id: "också", swedish: "Också", spanish: "también", partOfSpeech: "adverb", topic: "vardagsord", level: 'A1' },
+    { id: "träd", swedish: "Träd", spanish: "árbol", partOfSpeech: "substantiv", topic: "natur", level: 'A1' },
+    { id: "sång", swedish: "Sång", spanish: "canción", partOfSpeech: "substantiv", topic: "fritid", level: 'A1' },
+    { id: "därför", swedish: "Därför", spanish: "por consiguiente", partOfSpeech: "adverb", topic: "vardagsord", level: 'A1' },
+    { id: "varför", swedish: "Varför", spanish: "¿por qué?", partOfSpeech: "adverb", topic: "vardagsord", level: 'A1' },
+    { id: "nästan", swedish: "Nästan", spanish: "casi", partOfSpeech: "adverb", topic: "vardagsord", level: 'A1' },
+    { id: "kanske", swedish: "Kanske", spanish: "quizá", partOfSpeech: "adverb", topic: "vardagsord", level: 'A1' },
+    { id: "alltid", swedish: "Alltid", spanish: "siempre", partOfSpeech: "adverb", topic: "vardagsord", level: 'A1' },
+    { id: "avlopp", swedish: "Avlopp", spanish: "desagüe", partOfSpeech: "substantiv", topic: "hem", level: 'A1' },
+    { id: "skam", swedish: "Skam", spanish: "vergüenza", partOfSpeech: "substantiv", topic: "känslor", level: 'A1' },
+    { id: "ålder", swedish: "Ålder", spanish: "edad", partOfSpeech: "substantiv", topic: "tid", level: 'A1' },
+    { id: "fabrik", swedish: "Fabrik", spanish: "fábrica", partOfSpeech: "substantiv", topic: "platser", level: 'A1' },
+    { id: "byggnad", swedish: "Byggnad", spanish: "edificio", partOfSpeech: "substantiv", topic: "platser", level: 'A1' },
+    { id: "ren", swedish: "Ren", spanish: "limpio", partOfSpeech: "adjektiv", topic: "beskrivningar", level: 'A1' },
+    { id: "mörk", swedish: "Mörk", spanish: "oscuro", partOfSpeech: "adjektiv", topic: "beskrivningar", level: 'A1' },
+    { id: "farlig", swedish: "Farlig", spanish: "peligroso", partOfSpeech: "adjektiv", topic: "beskrivningar", level: 'A1' },
   ];
 
   // IDs refer to Word/@ID in the Lexin XML snapshot (Version 2010-07-07).
@@ -84,13 +169,26 @@
     dålig: '3306', vacker: '18406', glad: '5580', trött: '17497', varm: '18565', kall: '7495',
     snabb: '15014', jag: '7278', du: '3214', vi: '18719', röd: '13464', blå: '1910',
     grön: '5867', svart: '16222', vit: '18912', regn: '12814', öga: '19621', hand: '6086',
-    huvud: '6473', hjärta: '6353'
+    huvud: '6473', hjärta: '6353',
+    bord: '2022', stol: '15740', dörr: '3363', säng: '16514', rum: '13235', kök: '8811', fönster: '4766', spegel: '15341', skog: '14332', hav: '6162', strand: '15794', berg: '1450', snö: '15132', fågel: '4678', häst: '6682', trappa: '17301', golv: '5682', tak: '16632', matta: '9793', gris: '5769', kanin: '7548', bi: '1682', fjäril: '4126', blomma: '1881', penna: '11735', elev: '3517', läxa: '9524', fråga: '4557', svar: '16214', ljus: '9179', lärare: '9484', ko: '7998', pengar: '11731', kläder: '7878', jacka: '7275', klänning: '7895', arbete: '602', bibliotek: '1690', granne: '5716', frukt: '4540', cykel: '2649', kudde: '8564', tand: '16668', mun: '10286', näsa: '10849', ansikte: '475', nyckel: '10751', park: '11643', gitarr: '5563', krig: '8432', sko: '14327', giraff: '5552', soppa: '15249', möjlighet: '10456', erfarenhet: '3659', ansvar: '503', utveckling: '18378', betydelse: '1641', anledning: '422', beslut: '1529', framtid: '4434', miljö: '9980', hälsa: '6608', utbildning: '18175', bibliotekarie: '1691', trafik: '17251', försiktig: '5119', smutsig: '14950', aldrig: '172', också: '10992', träd: '17458', sång: '16446', därför: '3326', varför: '18551', nästan: '10857', kanske: '7554', alltid: '248', avlopp: '909', skam: '14183', ålder: '19361', fabrik: '3798', byggnad: '2393', ren: '12867', mörk: '10467', farlig: '3887'
   };
+
+  const quizLevelWords = {
+    beginner: new Set(["hej","vatten","hund","katt","hus","bok","äpple","mjölk","vän","bröd","sol","ja","nej","barn","man","bord","stol","dörr","säng","rum","kök","fönster","spegel","skog","hav","strand","berg","snö","fågel","häst","trappa","golv","tak","matta","gris","kanin","bi","fjäril","blomma","penna","elev","läxa","fråga","svar","ljus"]),
+    easy: new Set(["kvinna","familj","mamma","pappa","mat","frukost","ost","ris","kyckling","fisk","kaffe","te","banan","apelsin","socker","stad","skola","lärare","ko","pengar","kläder","jacka","klänning","arbete","bibliotek","granne","frukt","cykel","kudde","tand","mun","näsa","ansikte","nyckel","park","gitarr","krig","sko","giraff","soppa"]),
+    medium: new Set(["butik","bil","tåg","tid","dag","natt","vecka","stor","liten","bra","dålig","vacker","glad","trött","varm","kall","möjlighet","erfarenhet","ansvar","utveckling","betydelse","anledning","beslut","framtid","miljö","hälsa","utbildning","bibliotekarie","trafik","försiktig","smutsig","aldrig","också","träd","sång"]),
+    advanced: new Set(["snabb","jag","du","vi","röd","blå","grön","svart","vit","regn","öga","hand","huvud","hjärta","därför","varför","nästan","kanske","alltid","avlopp","skam","ålder","fabrik","byggnad","ren","mörk","farlig"])
+  };
+  const spellingLevelWords = quizLevelWords;
+  entries.forEach(entry => {
+    entry.quizLevel = Object.keys(quizLevelWords).find(level => quizLevelWords[level].has(entry.id));
+    entry.spellingLevel = Object.keys(spellingLevelWords).find(level => spellingLevelWords[level].has(entry.id));
+  });
 
   const copy = (entry) => ({ ...entry, sourceEntryId: sourceEntryIds[entry.id] });
   const matches = (value, expected) => expected == null || (Array.isArray(expected) ? expected.includes(value) : value === expected);
   const getWords = (filters = {}) => entries
-    .filter((entry) => matches(entry.topic, filters.topic) && matches(entry.level, filters.level) && matches(entry.partOfSpeech, filters.partOfSpeech))
+    .filter((entry) => matches(entry.topic, filters.topic) && matches(entry.level, filters.level) && matches(entry.partOfSpeech, filters.partOfSpeech) && matches(entry.quizLevel, filters.quizLevel) && matches(entry.spellingLevel, filters.spellingLevel))
     .map(copy);
   const getWord = (id) => {
     const entry = entries.find((candidate) => candidate.id === id);
