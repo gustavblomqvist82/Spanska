@@ -11,7 +11,7 @@
 
 ### Attribution och bearbetning
 
-Ordlistan i `wordbank.js` är ett urval och en bearbetning av Lexin-materialet. Uppslagsord och översättningsalternativ har hämtats från Lexin; en lämplig översättning har valts för varje spelkort. Vi har lagt till projektets egna ID:n, ämnesområden och nivåetiketter, samt normaliserat svensk versalisering för visning. Varje post som lämnas ut av ordliste-API:t har `sourceEntryId`, Lexins `Word/@ID`, för spårning tillbaka till källfilen. Bearbetningen innebär inte att Isof eller Språkrådet står bakom hemsidan.
+Ordlistan i `wordbank.js` är ett urval och en bearbetning av Lexin-materialet. Uppslagsord och översättningsalternativ har hämtats från Lexin; en lämplig översättning har valts för varje spelkort. Vi har lagt till projektets egna ID:n, ämnesområden samt separata, redaktionella nivåetiketter för Quiz och Stavning, och normaliserat svensk versalisering för visning. Varje post som lämnas ut av ordliste-API:t har `sourceEntryId`, Lexins `Word/@ID`, för spårning tillbaka till källfilen. Bearbetningen innebär inte att Isof eller Språkrådet står bakom hemsidan.
 
 Lexin-ordlistan återanvänds enligt **CC BY 4.0**. Ange upphovsperson/källa, länka till licensen och markera ändringar. Sidfoten anger källan, licensen och att urval/spelmetadata har lagts till. Denna sida beskriver ändringarna närmare. Licensen gäller källmaterialet; webbplatsens övriga kod och egen text får inte automatiskt samma licens.
 
@@ -49,7 +49,7 @@ HolaWordBank.getRandomWord({ level: 'A1', excludeId: 'vatten' });
 HolaWordBank.getDistractors('vatten', 3, { topic: 'mat och dryck' });
 ```
 
-`getWords` och slumpmetoderna returnerar nya objekt, så spel kan sortera eller ändra sina kopior utan att ändra den gemensamma ordlistan. Varje objekt innehåller `id`, `sourceEntryId`, `swedish`, `spanish`, `partOfSpeech`, `topic` och `level`.
+`getWords` och slumpmetoderna returnerar nya objekt, så spel kan sortera eller ändra sina kopior utan att ändra den gemensamma ordlistan. Varje objekt innehåller `id`, `sourceEntryId`, `swedish`, `spanish`, `partOfSpeech`, `topic`, `level`, `quizLevel` och `spellingLevel`. Quiz- och stavningsnivåerna är webbplatsens egna urval, inte officiella skolår eller CEFR-nivåer. Stavningsspelet kombinerar enordsöversättningar från ordlistan med de redan dokumenterade redaktionella stavningsorden; fraser och ord med interpunktion filtreras bort från den automatiska delen.
 
 
 ## Egna övningsexempel: meningsbyggnad och stavning
