@@ -21,8 +21,9 @@ module.exports=async(req,res)=>{
 
     const difficulty=["easy","medium","hard","expert"].includes(req.body?.difficulty)
       ?req.body.difficulty:"easy";
+    const quizLevel={easy:"beginner",medium:"easy",hard:"medium",expert:"advanced"}[difficulty];
     const count=difficulty==="easy"?3:4;
-    const words=shuffle(Bank.getWords().slice());
+    const words=shuffle(Bank.getWords({quizLevel}).slice());
     const selected=words.slice(0,15);
     if(selected.length<5)throw Error("Ordlistan innehåller för få ord.");
 
@@ -30,7 +31,7 @@ module.exports=async(req,res)=>{
       const reverse=difficulty==="expert"&&index%2===1;
       const label=entry=>reverse?entry.swedish:entry.spanish;
       const answer=reverse?word.swedish:word.spanish;
-      const candidates=Bank.getWords().filter(entry=>entry.id!==word.id);
+      const candidates=Bank.getWords({quizLevel}).filter(entry=>entry.id!==word.id);
       const chooseDistinct=entries=>[...new Set(shuffle(entries.slice()).map(label).filter(value=>value&&value!==answer))]
         .slice(0,count-1);
 
