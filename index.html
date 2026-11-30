@@ -60,6 +60,7 @@
     .quiz-feedback { min-height:28px; margin:14px 0 0; font-weight:750 }
     .quiz-feedback[data-tone="error"] { color:#a44735 }
     .quiz-next { margin-top:8px }
+    .quiz-review { margin:8px 0 0 10px; }
     .answers { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:17px 0 0 }
     .answer { padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:white; font:inherit; text-align:left; cursor:pointer }
     .answer:hover { border-color:var(--green); background:#f2f8f2 }
@@ -345,6 +346,7 @@
         <div class="quiz-answers" id="quiz-answers"></div>
         <p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p>
         <button class="button quiz-next" id="quiz-next" type="button">Starta quizet</button>
+        <button class="button quiz-review" id="quiz-review" type="button" hidden>Öva missade ord</button>
       </div>
       
     </div>
@@ -595,8 +597,9 @@
     const wordBank = wordEntries.map(({swedish,spanish})=>[swedish,spanish]);
     const quizQuestions = [...wordBank];
     const quizAnswerArea = document.querySelector('#quiz-answers');
-    let quizDeck = [], quizIndex = 0, quizScore = 0, activeQuestion = null, quizLocked = false, selectedDifficulty = 'easy', quizSessionId = null, quizCompleted = false, quizResultShown = false, quizTestMode = false;
+    let quizDeck = [], quizIndex = 0, quizScore = 0, activeQuestion = null, quizLocked = false, selectedDifficulty = 'easy', quizSessionId = null, quizCompleted = false, quizResultShown = false, quizTestMode = false, quizPhase = 'idle', quizMissed = [], quizReviewIndex = 0, quizReviewCorrect = 0;
     const quizNextButton = document.querySelector('#quiz-next');
+    const quizReviewButton = document.querySelector('#quiz-review');
     const difficultyButtons = [...document.querySelectorAll('.quiz-difficulty')];
     const gameLaunchers = [...document.querySelectorAll('.game-launcher')];
     gameLaunchers.forEach(button => button.addEventListener('click', () => {
@@ -662,11 +665,138 @@
       } catch { const list=document.querySelector(`#${game}-leaderboard`); if(list)list.replaceChildren(Object.assign(document.createElement('li'),{className:'leaderboard-empty',textContent:'Resultatet kunde inte sparas just nu.'})); }
     };
     
-    const showQuizQuestion=async()=>{if(quizIndex>=quizDeck.length){document.querySelector('#quiz-count').textContent='Rundan klar!';document.querySelector('#quiz-progress-bar').style.width='100%';document.querySelector('#quiz-title').textContent=`Du fick ${quizScore} av ${quizDeck.length} rätt!`;document.querySelector('#quiz-hint').textContent=quizScore===quizDeck.length?'¡Excelente! Alla rätt.':'Bra jobbat. Spela igen och försök slå ditt resultat.';quizAnswerArea.replaceChildren();document.querySelector('#quiz-feedback').textContent='Resultatet sparades på kontot.';quizNextButton.textContent='Spela igen';return;}activeQuestion=quizDeck[quizIndex];quizLocked=false;document.querySelector('#quiz-count').textContent=`Fråga ${quizIndex+1} av ${quizDeck.length}`;document.querySelector('#quiz-progress-bar').style.width=`${quizIndex/quizDeck.length*100}%`;document.querySelector('#quiz-title').textContent=activeQuestion.prompt;document.querySelector('#quiz-hint').textContent='Välj ett svar.';document.querySelector('#quiz-feedback').textContent='';quizNextButton.textContent=quizIndex===quizDeck.length-1?'Visa resultat':'Nästa fråga';quizAnswerArea.replaceChildren(...activeQuestion.options.map(option=>{const b=document.createElement('button');b.type='button';b.className='quiz-answer';b.textContent=option;b.addEventListener('click',()=>answerQuiz(b,option));return b;}));};
-    const startQuiz=async()=>{try{document.querySelector('#quiz-feedback').textContent='Startar quiz…';const data=await SpanskaAuth.api('/api/quiz/start',{difficulty:selectedDifficulty,choices:difficultySettings[selectedDifficulty].choices});quizSessionId=data.sessionId;quizDeck=data.questions;quizTestMode=data.testMode===true;quizIndex=0;quizScore=0;quizCompleted=false;quizResultShown=false;document.querySelector('#quiz-score').textContent='Poäng: 0';quizNextButton.textContent='Nästa fråga';await showQuizQuestion();}catch(e){document.querySelector('#quiz-feedback').textContent=e.message;}};
-    const answerQuiz=async(button,answer)=>{if(quizLocked)return;quizLocked=true;try{const payload={sessionId:quizSessionId,answer};if(quizTestMode){payload.expectedAnswer=quizDeck[quizIndex].answer;payload.questionIndex=quizIndex;payload.total=quizDeck.length;payload.currentScore=quizScore;}const data=await SpanskaAuth.api('/api/quiz/answer',payload);quizScore=data.score;if(data.correct)button.classList.add('correct');else{button.classList.add('incorrect');const correct=quizDeck[quizIndex].options.find(x=>x===data.correctAnswer);quizAnswerArea.querySelectorAll('.quiz-answer').forEach(el=>{if(el.textContent===correct)el.classList.add('correct')});}quizAnswerArea.querySelectorAll('button').forEach(el=>el.disabled=true);document.querySelector('#quiz-score').textContent=`Poäng: ${quizScore}`;const fb=document.querySelector('#quiz-feedback');fb.textContent=data.correct?'Rätt svar! ¡Muy bien!':`Inte riktigt. Rätt svar är ${data.correctAnswer}.`;fb.dataset.tone=data.correct?'':'error';quizIndex++;if(data.completed){quizCompleted=true;saveHighScore('quiz',data.score,data.total);quizNextButton.textContent='Visa resultat';}}catch(e){quizLocked=false;document.querySelector('#quiz-feedback').textContent=e.message;}};
-    quizNextButton.addEventListener('click',()=>{if(!quizSessionId)startQuiz();else if(quizCompleted&&!quizResultShown){quizResultShown=true;showQuizQuestion();}else if(quizResultShown)startQuiz();else if(quizLocked)showQuizQuestion();});
-    difficultyButtons.forEach(button=>button.addEventListener('click',()=>{selectedDifficulty=button.dataset.difficulty;difficultyButtons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));updateDifficultyOutcome();if(quizDeck.length)startQuiz();}));
+    const showQuizSummary=()=>{
+      document.querySelector('#quiz-count').textContent='Rundan klar!';
+      document.querySelector('#quiz-progress-bar').style.width='100%';
+      document.querySelector('#quiz-title').textContent=`Du fick ${quizScore} av ${quizDeck.length} rätt!`;
+      document.querySelector('#quiz-hint').textContent=quizScore===quizDeck.length?'¡Excelente! Alla rätt.':'Bra jobbat. Här ser du vad du kan öva vidare på.';
+      quizAnswerArea.replaceChildren();
+      const missedCount=quizMissed.length;
+      document.querySelector('#quiz-feedback').textContent=missedCount
+        ? `${missedCount} ord att öva på. Starta en kort repetition när du vill.`
+        : (quizTestMode?'Testläget sparade inget resultat.':'Resultatet sparades på kontot.');
+      quizNextButton.textContent='Spela igen';
+      quizReviewButton.hidden=missedCount===0;
+      quizReviewButton.textContent=missedCount===1?'Öva det missade ordet':`Öva ${missedCount} missade ord`;
+    };
+    const showQuizQuestion=async()=>{
+      if(quizPhase==='reviewComplete'){showQuizSummary();return;}
+      if(quizPhase==='review'){
+        if(quizReviewIndex>=quizMissed.length){
+          quizPhase='reviewComplete';
+          document.querySelector('#quiz-count').textContent='Repetition klar!';
+          document.querySelector('#quiz-progress-bar').style.width='100%';
+          document.querySelector('#quiz-title').textContent='Repetitionen är klar!';
+          document.querySelector('#quiz-hint').textContent=`Du svarade rätt på ${quizReviewCorrect} av ${quizMissed.length} repetitionsfrågor.`;
+          quizAnswerArea.replaceChildren();
+          document.querySelector('#quiz-feedback').textContent='Repetitionen ändrar inte rundans poäng eller highscore.';
+          quizNextButton.textContent='Tillbaka till resultatet';
+          quizReviewButton.hidden=true;
+          return;
+        }
+        const question=quizMissed[quizReviewIndex];
+        quizLocked=false;
+        document.querySelector('#quiz-count').textContent=`Repetition ${quizReviewIndex+1} av ${quizMissed.length}`;
+        document.querySelector('#quiz-progress-bar').style.width=`${quizReviewIndex/quizMissed.length*100}%`;
+        document.querySelector('#quiz-title').textContent=question.prompt;
+        document.querySelector('#quiz-hint').textContent='Prova ordet igen. Repetitionen påverkar inte rundans resultat.';
+        document.querySelector('#quiz-feedback').textContent='';
+        quizNextButton.textContent=quizReviewIndex===quizMissed.length-1?'Visa repetitionsresultat':'Nästa repetitionsfråga';
+        quizAnswerArea.replaceChildren(...question.options.map(option=>{
+          const button=document.createElement('button');
+          button.type='button';button.className='quiz-answer';button.textContent=option;
+          button.addEventListener('click',()=>answerQuizReview(button,option));
+          return button;
+        }));
+        return;
+      }
+      if(quizIndex>=quizDeck.length){
+        quizPhase='summary';
+        showQuizSummary();
+        return;
+      }
+      activeQuestion=quizDeck[quizIndex];
+      quizLocked=false;
+      document.querySelector('#quiz-count').textContent=`Fråga ${quizIndex+1} av ${quizDeck.length}`;
+      document.querySelector('#quiz-progress-bar').style.width=`${quizIndex/quizDeck.length*100}%`;
+      document.querySelector('#quiz-title').textContent=activeQuestion.prompt;
+      document.querySelector('#quiz-hint').textContent='Välj ett svar.';
+      document.querySelector('#quiz-feedback').textContent='';
+      quizNextButton.textContent=quizIndex===quizDeck.length-1?'Visa resultat':'Nästa fråga';
+      quizReviewButton.hidden=true;
+      quizAnswerArea.replaceChildren(...activeQuestion.options.map(option=>{
+        const button=document.createElement('button');
+        button.type='button';button.className='quiz-answer';button.textContent=option;
+        button.addEventListener('click',()=>answerQuiz(button,option));
+        return button;
+      }));
+    };
+    const startQuiz=async()=>{
+      try{
+        document.querySelector('#quiz-feedback').textContent='Startar quiz…';
+        const data=await SpanskaAuth.api('/api/quiz/start',{difficulty:selectedDifficulty,choices:difficultySettings[selectedDifficulty].choices});
+        quizSessionId=data.sessionId;quizDeck=data.questions;quizTestMode=data.testMode===true;quizIndex=0;quizScore=0;quizCompleted=false;quizResultShown=false;quizPhase='round';quizMissed=[];quizReviewIndex=0;quizReviewCorrect=0;quizReviewButton.hidden=true;
+        document.querySelector('#quiz-score').textContent='Poäng: 0';
+        quizNextButton.textContent='Nästa fråga';
+        await showQuizQuestion();
+      }catch(error){document.querySelector('#quiz-feedback').textContent=error.message;}
+    };
+    const answerQuiz=async(button,answer)=>{
+      if(quizLocked)return;
+      quizLocked=true;
+      try{
+        const payload={sessionId:quizSessionId,answer};
+        if(quizTestMode){payload.expectedAnswer=quizDeck[quizIndex].answer;payload.questionIndex=quizIndex;payload.total=quizDeck.length;payload.currentScore=quizScore;}
+        const data=await SpanskaAuth.api('/api/quiz/answer',payload);
+        quizScore=data.score;
+        if(data.correct)button.classList.add('correct');
+        else{
+          button.classList.add('incorrect');
+          const correct=quizDeck[quizIndex].options.find(option=>option===data.correctAnswer);
+          quizAnswerArea.querySelectorAll('.quiz-answer').forEach(item=>{if(item.textContent===correct)item.classList.add('correct');});
+          quizMissed.push({prompt:quizDeck[quizIndex].prompt,options:quizDeck[quizIndex].options,correctAnswer:data.correctAnswer});
+        }
+        quizAnswerArea.querySelectorAll('button').forEach(item=>item.disabled=true);
+        document.querySelector('#quiz-score').textContent=`Poäng: ${quizScore}`;
+        const feedback=document.querySelector('#quiz-feedback');
+        feedback.textContent=data.correct?'Rätt svar! ¡Muy bien!':`Inte riktigt. Rätt svar är ${data.correctAnswer}. Du kan öva på ordet igen efter rundan.`;
+        feedback.dataset.tone=data.correct?'':'error';
+        quizIndex++;
+        if(data.completed){quizCompleted=true;saveHighScore('quiz',data.score,data.total);}
+      }catch(error){quizLocked=false;document.querySelector('#quiz-feedback').textContent=error.message;}
+    };
+    const answerQuizReview=(button,answer)=>{
+      if(quizLocked)return;
+      quizLocked=true;
+      const question=quizMissed[quizReviewIndex];
+      const correct=answer===question.correctAnswer;
+      if(correct){button.classList.add('correct');quizReviewCorrect++;}
+      else{
+        button.classList.add('incorrect');
+        quizAnswerArea.querySelectorAll('.quiz-answer').forEach(item=>{if(item.textContent===question.correctAnswer)item.classList.add('correct');});
+      }
+      quizAnswerArea.querySelectorAll('button').forEach(item=>item.disabled=true);
+      const feedback=document.querySelector('#quiz-feedback');
+      feedback.textContent=correct?'Rätt! Du mindes ordet.':`Rätt svar är ${question.correctAnswer}. Fortsätt öva så fastnar det.`;
+      feedback.dataset.tone=correct?'':'error';
+    };
+    quizNextButton.addEventListener('click',()=>{
+      if(!quizSessionId){startQuiz();return;}
+      if(quizPhase==='review'&&quizLocked){quizReviewIndex++;showQuizQuestion();return;}
+      if(quizPhase==='reviewComplete'){showQuizSummary();return;}
+      if(quizPhase==='summary'){startQuiz();return;}
+      if(quizLocked)showQuizQuestion();
+    });
+    quizReviewButton.addEventListener('click',()=>{
+      if(!quizMissed.length)return;
+      quizPhase='review';quizReviewIndex=0;quizReviewCorrect=0;showQuizQuestion();
+    });
+    difficultyButtons.forEach(button=>button.addEventListener('click',()=>{
+      selectedDifficulty=button.dataset.difficulty;
+      difficultyButtons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+      updateDifficultyOutcome();
+      if(quizDeck.length)startQuiz();
+    }));
     const decoys = [...new Set(wordBank.map(([,spanish])=>spanish))];
     let worm = [], direction = {x:1,y:0}, queuedDirection = {x:1,y:0};
     let targets = [], lives = 3, score = 0, running = false, paused = false, gameOver = false, tick = null, currentWord = null, wordDeck = [];
