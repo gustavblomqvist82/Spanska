@@ -29,7 +29,7 @@ create table if not exists public.game_highscores (
  constraint game_highscores_total_check check (
    (game='worm' and total is null) or
    (game='quiz' and total=15 and score<=total) or
-   (game='sentence' and total=15 and score<=total) or
+   (game='sentence' and total>0 and score<=total) or
    (game='spelling' and total=15 and score<=total)
  )
 );
