@@ -23,15 +23,16 @@ async function playersFor(ctx){
 }
 async function summary(ctx,userId){
  const [sr,ar]=await Promise.all([
-  ctx.client.from("spelling_practice_sessions").select("id,level,word_ids,score,total,completed_at").eq("user_id",userId).order("started_at",{ascending:false}).limit(10000),
-  ctx.client.from("spelling_practice_attempts").select("session_id,level,word_id,is_correct").eq("user_id",userId).limit(20000)
+  ctx.client.from("spelling_practice_sessions").select("id,level,score,completed_at").eq("user_id",userId).order("started_at",{ascending:false}).limit(10000),
+  ctx.client.from("spelling_practice_attempts").select("session_id,level,word_id,swedish,is_correct").eq("user_id",userId).limit(20000)
  ]);
  if(sr.error)throw sr.error;if(ar.error)throw ar.error;
  const sessions=sr.data||[],attempts=ar.data||[],byLevel=Object.fromEntries(LEVELS.map(level=>[level,emptyLevel()])),words=new Map(),practiced=new Set();
  for(const session of sessions){const stats=byLevel[session.level];if(!stats)continue;stats.sessionsStarted++;if(session.completed_at)stats.sessionsCompleted++;}
  for(const attempt of attempts){
   const stats=byLevel[attempt.level];if(!stats||!WORD.test(attempt.word_id))continue;
-  const key=attempt.level+":"+attempt.word_id,entry=words.get(key)||{id:attempt.word_id,es:attempt.word_id,sv:"",correctCount:0,incorrectCount:0};
+  const key=attempt.level+":"+attempt.word_id,entry=words.get(key)||{id:attempt.word_id,es:attempt.word_id,sv:attempt.swedish||"",correctCount:0,incorrectCount:0};
+  if(!entry.sv&&attempt.swedish)entry.sv=attempt.swedish;
   if(attempt.is_correct){stats.correctAttempts++;entry.correctCount++;}else{stats.incorrectAttempts++;entry.incorrectCount++;}
   words.set(key,entry);practiced.add(key);
  }
@@ -59,10 +60,10 @@ module.exports=async(req,res)=>{try{
   if(error)throw error;return send(res,201,{ok:true});
  }
  if(b.action==="answer"){
-  if(typeof b.attemptId!=="string"||!UUID.test(b.attemptId)||typeof b.sessionId!=="string"||!UUID.test(b.sessionId)||!LEVEL_SET.has(b.level)||!WORD.test(b.wordId||"")||typeof b.correct!=="boolean")throw problem("Svaret innehåller ogiltiga uppgifter.");
+  if(typeof b.attemptId!=="string"||!UUID.test(b.attemptId)||typeof b.sessionId!=="string"||!UUID.test(b.sessionId)||!LEVEL_SET.has(b.level)||!WORD.test(b.wordId||"")||typeof b.correct!=="boolean"||(b.swedish!=null&&(typeof b.swedish!=="string"||b.swedish.length>100)))throw problem("Svaret innehåller ogiltiga uppgifter.");
   if(isTestAccount(ctx))return send(res,201,{ok:true,testMode:true,saved:false});
   const {data:session,error:se}=await ctx.client.from("spelling_practice_sessions").select("level,word_ids,completed_at").eq("id",b.sessionId).eq("user_id",ctx.user.id).maybeSingle();if(se)throw se;if(!session)denied("Övningsrundan hittades inte för ditt konto.");if(session.completed_at)throw problem("Rundan är redan avslutad.",409);if(session.level!==b.level||!session.word_ids.includes(b.wordId))throw problem("Ordet hör inte till den här rundan.");
-  const row={id:b.attemptId,session_id:b.sessionId,user_id:ctx.user.id,level:b.level,word_id:b.wordId,is_correct:b.correct};
+  const row={id:b.attemptId,session_id:b.sessionId,user_id:ctx.user.id,level:b.level,word_id:b.wordId,swedish:b.swedish||null,is_correct:b.correct};
   const {error}=await ctx.client.from("spelling_practice_attempts").insert(row);
   if(error?.code==="23505"){const {data:old,error:e}=await ctx.client.from("spelling_practice_attempts").select("session_id,level,word_id,is_correct").eq("id",b.attemptId).eq("user_id",ctx.user.id).maybeSingle();if(e)throw e;if(old&&old.session_id===b.sessionId&&old.level===b.level&&old.word_id===b.wordId&&old.is_correct===b.correct)return send(res,200,{ok:true,duplicate:true});}
   if(error)throw error;return send(res,201,{ok:true});
