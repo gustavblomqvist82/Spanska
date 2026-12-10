@@ -559,7 +559,7 @@
       }
       return deck.slice(0,15);
     };
-    let spellingLevel='beginner', spellingIndex=0, spellingScore=0, spellingAnswered=false, spellingDeck=[], spellingMissed=[], spellingReviewIndex=0, spellingReviewCorrect=0, spellingPhase='round';
+    let spellingLevel='beginner', spellingIndex=0, spellingScore=0, spellingAnswered=false, spellingDeck=[], spellingMissed=[], spellingReviewIndex=0, spellingReviewCorrect=0, spellingPhase='round', spellingSessionId=null, spellingSaving=false;
     const spellingInput=document.querySelector('#spelling-input');
     const spellingFeedback=document.querySelector('#spelling-feedback');
     const spellingCheckButton=document.querySelector('#spelling-check');
@@ -626,7 +626,7 @@
       spellingReviewButton.hidden=true;
     };
     const startSpellingRound=()=>{
-      spellingPhase='round';spellingIndex=0;spellingScore=0;spellingMissed=[];spellingReviewIndex=0;spellingReviewCorrect=0;
+      spellingPhase='round';spellingSessionId=null;spellingSaving=false;spellingIndex=0;spellingScore=0;spellingMissed=[];spellingReviewIndex=0;spellingReviewCorrect=0;
       spellingDeck=buildSpellingDeck();
       document.querySelector('#spelling-score').textContent='Rätt på första försöket: 0';
       renderSpelling();
@@ -642,14 +642,32 @@
       const start=spellingInput.selectionStart??spellingInput.value.length,end=spellingInput.selectionEnd??start;
       spellingInput.setRangeText(button.dataset.letter,start,end,'end');spellingInput.focus();
     }));
-    const checkSpelling=()=>{
-      if(spellingAnswered||!['round','review'].includes(spellingPhase))return;
+    const spellingSwedish=word=>HolaWordBank.getWords({spellingLevel}).find(entry=>entry.spanish.trim().toLocaleLowerCase('es')===word)?.swedish||'';
+    const recordSpellingAnswer=async(correct)=>{
+      if(!SpanskaAuth.ready)return false;
+      try{
+        if(!spellingSessionId){
+          const sessionId=crypto.randomUUID();
+          await SpanskaAuth.api('/api/spelling-progress',{action:'start',sessionId,level:spellingLevel,wordIds:spellingDeck},'POST');
+          spellingSessionId=sessionId;
+        }
+        await SpanskaAuth.api('/api/spelling-progress',{action:'answer',attemptId:crypto.randomUUID(),sessionId:spellingSessionId,level:spellingLevel,wordId:currentSpellingWord().normalize('NFC').toLocaleLowerCase('es'),swedish:spellingSwedish(currentSpellingWord()),correct},'POST');
+        return true;
+      }catch{spellingSessionId=null;return false;}
+    };
+    const completeSpellingProgress=async()=>{
+      if(!spellingSessionId)return false;
+      try{await SpanskaAuth.api('/api/spelling-progress',{action:'complete',sessionId:spellingSessionId},'POST');return true;}
+      catch{return false;}
+    };
+    const checkSpelling=async()=>{
+      if(spellingAnswered||spellingSaving||!['round','review'].includes(spellingPhase))return;
       const answer=spellingInput.value.trim().normalize('NFC');
       if(!answer){spellingFeedback.textContent='Skriv ordet innan du kontrollerar.';spellingFeedback.dataset.tone='error';return;}
       const correct=currentSpellingWord().normalize('NFC');
-      spellingAnswered=true;
       const isCorrect=answer.toLocaleLowerCase('es')===correct.toLocaleLowerCase('es');
       if(spellingPhase==='review'){
+        spellingAnswered=true;
         if(isCorrect){spellingReviewCorrect++;spellingFeedback.textContent='Rätt stavat! Du mindes ordet.';spellingFeedback.dataset.tone='success';}
         else{spellingFeedback.textContent='Rätt stavning är '+correct+'.';spellingFeedback.dataset.tone='error';}
         spellingNextButton.hidden=false;
@@ -657,14 +675,18 @@
         spellingCheckButton.hidden=true;
         return;
       }
+      spellingSaving=true;spellingCheckButton.disabled=true;
+      const recorded=await recordSpellingAnswer(isCorrect);
+      spellingSaving=false;spellingCheckButton.disabled=false;spellingAnswered=true;
+      let feedbackSuffix=recorded?'':' Din utvecklingshistorik kunde inte sparas just nu, men rundan fortsätter.';
       if(isCorrect){
-        spellingScore++;spellingFeedback.textContent='Rätt stavat på första försöket: '+correct+'.';spellingFeedback.dataset.tone='success';
+        spellingScore++;spellingFeedback.textContent='Rätt stavat på första försöket: '+correct+'.'+feedbackSuffix;spellingFeedback.dataset.tone='success';
       }else{
         spellingMissed.push({word:correct,answer});
         let explanation='';
         if(/[áéíóú]/.test(correct))explanation=' Accenten ska stå på '+correct.match(/[áéíóú]/)[0]+'.';
         if(correct.includes('ü'))explanation+=' Ü-markeringen visar att u:et uttalas i güe eller güi.';
-        spellingFeedback.textContent='Rätt stavning är '+correct+'.'+explanation+' Du kan öva på ordet igen efter rundan.';
+        spellingFeedback.textContent='Rätt stavning är '+correct+'.'+explanation+' Du kan öva på ordet igen efter rundan.'+feedbackSuffix;
         spellingFeedback.dataset.tone='error';
       }
       document.querySelector('#spelling-score').textContent='Rätt på första försöket: '+spellingScore;
@@ -672,7 +694,10 @@
       spellingNextButton.hidden=false;
       const roundComplete=spellingIndex===14;
       spellingNextButton.textContent=roundComplete?'Visa resultat':'Nästa ord';
-      if(roundComplete)saveHighScore('spelling',spellingScore,15);
+      if(roundComplete){
+        if(recorded&&!await completeSpellingProgress())spellingFeedback.textContent+=' Rundans utvecklingsresultat kunde inte slutföras.';
+        saveHighScore('spelling',spellingScore,15);
+      }
     };
     spellingCheckButton.addEventListener('click',checkSpelling);
     spellingInput.addEventListener('keydown',event=>{if(event.key==='Enter')checkSpelling();});
