@@ -56,7 +56,7 @@ HolaWordBank.getDistractors('vatten', 3, { topic: 'mat och dryck' });
 
 ### Meningsuppbyggnad
 
-`sentence-data.js` innehåller **211 redaktionella exempel** med svenska ledtrådar: 50 Nybörjare, 50 Lätt, 51 Medel och 60 Avancerad. Meningarna är skrivna för webbplatsens övningar och är inte kopierade från en extern text eller korpus. Filen är den fullständiga listan över övningsmeningarna.
+`sentence-data.js` innehåller **211 redaktionella exempel** med svenska ledtrådar: 50 Nybörjare, 50 Lätt, 50 Medel och 61 Avancerad. Meningarna är skrivna för webbplatsens övningar och är inte kopierade från en extern text eller korpus. Filen är den fullständiga listan över övningsmeningarna.
 
 De fyra stegen är webbplatsens egen träningsprogression, inte officiella skolår, betyg eller CEFR-certifiering. Varje steg har ett eget fokus: korta huvudsatser och presens; enkla beskrivningar och tids-/platsuttryck; vanliga frågor, negation och tempus; därefter pronomen, bisatser och mer avancerade verbformer.
 
