@@ -548,7 +548,7 @@
       const bankWords=HolaWordBank.getWords({spellingLevel})
         .map(entry=>entry.spanish.trim().toLocaleLowerCase('es'))
         .filter(word=>/^[a-záéíóúüñ]+$/u.test(word));
-      const words=[...new Set([...spellingLevels[spellingLevel].words,...bankWords])];
+      const words=[...new Set([...spellingLevels[spellingLevel].words,...bankWords].map(word=>word.normalize('NFC')))];
       const deck=[];
       while(deck.length<15){
         const pass=shuffleSpellingWords(words);
@@ -559,7 +559,7 @@
       }
       return deck.slice(0,15);
     };
-    let spellingLevel='beginner', spellingIndex=0, spellingScore=0, spellingAnswered=false, spellingDeck=[], spellingMissed=[], spellingReviewIndex=0, spellingReviewCorrect=0, spellingPhase='round', spellingSessionId=null, spellingSaving=false;
+    let spellingLevel='beginner', spellingIndex=0, spellingScore=0, spellingAnswered=false, spellingDeck=[], spellingMissed=[], spellingReviewIndex=0, spellingReviewCorrect=0, spellingPhase='round', spellingSessionId=null, spellingSessionStarted=false, spellingPendingAttemptId=null, spellingSaving=false;
     const spellingInput=document.querySelector('#spelling-input');
     const spellingFeedback=document.querySelector('#spelling-feedback');
     const spellingCheckButton=document.querySelector('#spelling-check');
@@ -626,7 +626,7 @@
       spellingReviewButton.hidden=true;
     };
     const startSpellingRound=()=>{
-      spellingPhase='round';spellingSessionId=null;spellingSaving=false;spellingIndex=0;spellingScore=0;spellingMissed=[];spellingReviewIndex=0;spellingReviewCorrect=0;
+      spellingPhase='round';spellingSessionId=null;spellingSessionStarted=false;spellingPendingAttemptId=null;spellingSaving=false;spellingIndex=0;spellingScore=0;spellingMissed=[];spellingReviewIndex=0;spellingReviewCorrect=0;
       spellingDeck=buildSpellingDeck();
       document.querySelector('#spelling-score').textContent='Rätt på första försöket: 0';
       renderSpelling();
@@ -645,15 +645,17 @@
     const spellingSwedish=word=>HolaWordBank.getWords({spellingLevel}).find(entry=>entry.spanish.trim().toLocaleLowerCase('es')===word)?.swedish||'';
     const recordSpellingAnswer=async(correct)=>{
       if(!SpanskaAuth.ready)return false;
+      if(!spellingSessionId)spellingSessionId=crypto.randomUUID();
       try{
-        if(!spellingSessionId){
-          const sessionId=crypto.randomUUID();
-          await SpanskaAuth.api('/api/spelling-progress',{action:'start',sessionId,level:spellingLevel,wordIds:spellingDeck},'POST');
-          spellingSessionId=sessionId;
+        if(!spellingSessionStarted){
+          await SpanskaAuth.api('/api/spelling-progress',{action:'start',sessionId:spellingSessionId,level:spellingLevel,wordIds:spellingDeck},'POST');
+          spellingSessionStarted=true;
         }
-        await SpanskaAuth.api('/api/spelling-progress',{action:'answer',attemptId:crypto.randomUUID(),sessionId:spellingSessionId,level:spellingLevel,wordId:currentSpellingWord().normalize('NFC').toLocaleLowerCase('es'),swedish:spellingSwedish(currentSpellingWord()),correct},'POST');
+        if(!spellingPendingAttemptId)spellingPendingAttemptId=crypto.randomUUID();
+        await SpanskaAuth.api('/api/spelling-progress',{action:'answer',attemptId:spellingPendingAttemptId,sessionId:spellingSessionId,level:spellingLevel,wordId:currentSpellingWord().normalize('NFC').toLocaleLowerCase('es'),swedish:spellingSwedish(currentSpellingWord()),correct},'POST');
+        spellingPendingAttemptId=null;
         return true;
-      }catch{spellingSessionId=null;return false;}
+      }catch{return false;}
     };
     const completeSpellingProgress=async()=>{
       if(!spellingSessionId)return false;
