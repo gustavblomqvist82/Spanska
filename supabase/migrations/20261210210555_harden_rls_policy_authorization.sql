@@ -1,16 +1,10 @@
--- Keep the existing family-only reads while allowing PostgreSQL to evaluate auth.uid() once per statement.
-drop policy if exists "profile self or parent reads family" on public.profiles;
-create policy "profile self or parent reads family"
+-- Preserve the existing family-only reads while allowing PostgreSQL to evaluate auth.uid() once per statement.
+alter policy "profile self or parent reads family"
  on public.profiles
- for select
- to authenticated
  using (id=(select auth.uid()) or parent_id=(select auth.uid()));
 
-drop policy if exists "child reads own results parent reads family" on public.quiz_results;
-create policy "child reads own results parent reads family"
+alter policy "child reads own results parent reads family"
  on public.quiz_results
- for select
- to authenticated
  using (
   user_id=(select auth.uid())
   or exists(
