@@ -885,10 +885,11 @@
     };
     quizNextButton.addEventListener('click',()=>{
       if(!quizSessionId){startQuiz();return;}
-      if(quizPhase==='review'&&quizLocked){quizReviewIndex++;showQuizQuestion();return;}
+      const answerSubmitted=Boolean(quizAnswerArea.querySelector('.quiz-answer:disabled'));
+      if(quizPhase==='review'&&answerSubmitted){quizReviewIndex++;showQuizQuestion();return;}
       if(quizPhase==='reviewComplete'){showQuizSummary();return;}
       if(quizPhase==='summary'){startQuiz();return;}
-      if(quizLocked)showQuizQuestion();
+      if(quizPhase==='round'&&answerSubmitted)showQuizQuestion();
     });
     quizReviewButton.addEventListener('click',()=>{
       if(!quizMissed.length)return;

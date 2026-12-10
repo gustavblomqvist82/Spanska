@@ -46,7 +46,11 @@ module.exports=async(req,res)=>{
       return {
         prompt:reverse?`Vad betyder ”${word.spanish}” på svenska?`:`Vad betyder ”${word.swedish}” på spanska?`,
         options,
-        answer
+        answer,
+        wordId:word.id,
+        swedish:word.swedish,
+        spanish:word.spanish,
+        level:quizLevel
       };
     });
 
