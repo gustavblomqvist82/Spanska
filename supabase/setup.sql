@@ -53,9 +53,9 @@ alter table public.quiz_results enable row level security;
 alter table public.game_highscores enable row level security;
 alter table public.quiz_sessions enable row level security;
 drop policy if exists "profile self or parent reads family" on public.profiles;
-create policy "profile self or parent reads family" on public.profiles for select to authenticated using (id=auth.uid() or parent_id=auth.uid());
+create policy "profile self or parent reads family" on public.profiles for select to authenticated using (id=(select auth.uid()) or parent_id=(select auth.uid()));
 drop policy if exists "child reads own results parent reads family" on public.quiz_results;
-create policy "child reads own results parent reads family" on public.quiz_results for select to authenticated using (user_id=auth.uid() or exists(select 1 from public.profiles c where c.id=user_id and c.parent_id=auth.uid()));
+create policy "child reads own results parent reads family" on public.quiz_results for select to authenticated using (user_id=(select auth.uid()) or exists(select 1 from public.profiles c where c.id=public.quiz_results.user_id and c.parent_id=(select auth.uid())));
 grant select on public.profiles,public.quiz_results to authenticated;
 -- Quiz-session rows are private server data and have no client policies.
 revoke all on public.quiz_sessions from anon,authenticated;
@@ -133,3 +133,12 @@ alter table public.spelling_practice_sessions enable row level security;
 alter table public.spelling_practice_attempts enable row level security;
 revoke all on public.spelling_practice_sessions,public.spelling_practice_attempts from anon,authenticated;
 grant all on public.spelling_practice_sessions,public.spelling_practice_attempts to service_role;
+
+-- Restrict direct execution of the managed RLS event-trigger helper when present.
+DO $$
+BEGIN
+ IF to_regprocedure('public.rls_auto_enable()') IS NOT NULL THEN
+  EXECUTE 'REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated';
+ END IF;
+END
+$$;
