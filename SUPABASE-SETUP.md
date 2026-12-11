@@ -18,3 +18,12 @@ Följ stegen i ordning. Koden aktiveras inte fullt förrän Supabase och Vercel 
 - Källorna och licensnotisen i sidfoten behålls; se `SOURCES.md`. Quizresultatet är en övningspoäng, inte ett skolbetyg.
 - Integritetssidan innehåller kontaktadressen spanskasidan.kontakt@gmail.com. Bekräfta att den är rätt och komplettera integritetsinformationen före publik användning. Formulärintyget är inte en fristående verifiering av vårdnadshavare. Beakta detta före bred lansering, särskilt för barn under 13 år.
 - Quizfrågorna och rättningen hanteras av serverfunktioner. Klienten kan inte skicka in ett eget poängtal; servern verifierar varje svar och sparar slutresultatet. Frågetext kan fortfarande inspekteras av en tekniskt kunnig användare i webbläsaren.
+
+
+## Adminverktyg (internt)
+
+Adminpanelen finns på `admin.html` och länkas inte från den publika navigeringen. Inloggning använder Supabase Auth med engångskod och TOTP; kontoåtkomst begränsas till `spanskasidan.kontakt@gmail.com` och kräver en redan skapad, e-postverifierad Auth-användare. Lägg aldrig till den adressen som Supabase-projektmedlem enbart för att få e-postkoder; teammedlemskap ger kontrollpanelsbehörighet. Supabases inbyggda kostnadsfria e-post skickar bara till organisationens teamadresser (2 mejl/timme). Extern SMTP eller e-postleverantör får inte kopplas in utan separat uttryckligt godkännande av eventuell kostnad.
+
+Admin API:er kräver verifierad AAL2-token och använder den befintliga serverhemligheten. Admin kan se användarnamn/roll/kontostatus, moderera highscores, registrera integritetsärenden, se aggregerad driftstatus och granska adminåtgärdsloggen. Individuella privata övningsresultat exponeras inte. Ändringar av ord och meningar görs fortfarande via GitHub-granskning.
+
+För befintliga projekt: tillämpa migrationen `admin_tools` efter merge. Nya installationer får samma tabeller och kolumner via `supabase/setup.sql`.
