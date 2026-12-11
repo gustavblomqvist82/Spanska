@@ -3,7 +3,7 @@
 Följ stegen i ordning. Koden aktiveras inte fullt förrän Supabase och Vercel har konfigurerats.
 
 1. Skapa PR-förhandsvisningen och kontrollera den innan merge. **Merge behövs innan Vercel Production uppdateras.**
-2. I ett nytt Supabase-projekt: öppna SQL Editor, klistra in hela `supabase/setup.sql` och kör. För en befintlig databas: kontrollera redan registrerade migrationer och kör de ännu ej tillämpade filerna under `supabase/migrations/` i namnordning. Det inkluderar migrationsfilerna för highscore, privat meningsprogress, flexibel rundlängd, highscore-regeln, privat stavningsprogress och optimering av RLS-policyer. Kör inte samma migration två gånger. RLS aktiveras och endast Vercel-serverfunktionerna använder hemlig nyckel för att skapa konton och spara resultat.
+2. I ett nytt Supabase-projekt: öppna SQL Editor, klistra in hela `supabase/setup.sql` och kör. För en befintlig databas: kontrollera redan registrerade migrationer och kör de ännu ej tillämpade filerna under `supabase/migrations/` i namnordning. Det inkluderar migrationsfilerna för highscore, privat meningsprogress, flexibel rundlängd, highscore-regeln, privat stavningsprogress och optimering av RLS-policyer och index på främmande nycklar. Kör inte samma migration två gånger. RLS aktiveras och endast Vercel-serverfunktionerna använder hemlig nyckel för att skapa konton och spara resultat.
 3. I `supabase-config.js`, klistra in Project URL och Publishable key från Supabase Connect/Data API. Dessa två värden är avsedda att synas i webbläsaren. Ersätt platshållarna.
 4. I Vercel Project Settings → Environment Variables lägger du till för Production, Preview och Development:
    - `SUPABASE_URL` = samma Project URL
