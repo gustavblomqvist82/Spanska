@@ -21,7 +21,10 @@ module.exports=async(req,res)=>{
       const scoresTable=game==="quiz"?"quiz_results":"game_highscores";
       let query=ctx.client.from(scoresTable).select("user_id,score,total,created_at");
       if(game!=="quiz")query=query.eq("game",game);
-      const {data,error}=await query.order("score",{ascending:false}).order("total",{ascending:false,nullsFirst:false}).order("created_at",{ascending:true}).limit(5000);
+      const ordered=query.order("score",{ascending:false}).order("total",{ascending:false,nullsFirst:false}).order("created_at",{ascending:true}).limit(5000);
+      let result=await ordered.is("admin_hidden_at",null);
+      if(result.error&&(result.error.code==="42703"||result.error.code==="PGRST204"||String(result.error.message||"").includes("admin_hidden_at")))result=await ordered;
+      const {data,error}=result;
       if(error)throw error;
       const ids=[...new Set((data||[]).map(row=>row.user_id))];
       const {data:profiles,error:pe}=ids.length?await ctx.client.from("profiles").select("id,nickname").in("id",ids):{data:[],error:null};
