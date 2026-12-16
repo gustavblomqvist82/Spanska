@@ -75,7 +75,7 @@
       const {data:challenge,error:challengeError}=await auth.auth.mfa.challenge({factorId});if(challengeError)throw challengeError;
       const {error}=await auth.auth.mfa.verify({factorId,challengeId:challenge.id,code});if(error)throw error;
       const {data:{session}}=await auth.auth.getSession();if(!session)throw new Error("Sessionen kunde inte hämtas.");
-      await fetch("/api/admin",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"session",event:"sign_in"})});
+      await fetch("/api/highscores?admin=1",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"session",event:"sign_in"})});
       showDashboard();
     }catch(e){notice(e.message||"Koden kunde inte verifieras.");}
     finally{$("#verifyTotp").disabled=false;}
@@ -105,7 +105,7 @@
   $("#verifyTotp").addEventListener("click",completeMfa);
   $("#totpCode").addEventListener("keydown",e=>{if(e.key==="Enter")completeMfa();});
   $("#logout").addEventListener("click",async()=>{
-    try{await api("/api/admin",{action:"session",event:"sign_out"});}catch{}
+    try{await api("/api/highscores?admin=1",{action:"session",event:"sign_out"});}catch{}
     await auth.auth.signOut();location.reload();
   });
   function cell(row,text){const td=document.createElement("td");td.textContent=text==null?"—":String(text);row.append(td);return td;}
@@ -114,7 +114,7 @@
   async function loadView(view){
     activeView=view;viewNotice("Laddar …");$$(".nav button").forEach(b=>b.setAttribute("aria-current",String(b.dataset.view===view)));$$("[data-panel]").forEach(p=>p.hidden=p.dataset.panel!==view);
     try{
-      const data=await api("/api/admin?view="+encodeURIComponent(view));
+      const data=await api("/api/highscores?admin=1&view="+encodeURIComponent(view));
       if(view==="summary"){
         const entries=[["Föräldrakonton",data.summary.parents],["Barnkonton",data.summary.children],["Avstängda konton",data.summary.suspended],["Sparade highscores",data.summary.highscores],["Öppna integritetsärenden",data.summary.openPrivacyRequests]];
         const root=$("#summary");root.replaceChildren();for(const [label,value] of entries){const box=document.createElement("div");box.className="stat";const strong=document.createElement("strong");strong.textContent=value;const span=document.createElement("span");span.textContent=label;box.append(strong,span);root.append(box);}
@@ -133,7 +133,7 @@
       const status=cell(tr,"");const tag=document.createElement("span");tag.className="tag"+(u.suspended?" warn":"");tag.textContent=u.suspended?"Avstängt":"Aktivt";status.append(tag);
       const action=cell(tr,"");action.append(makeButton(u.suspended?"Återställ":"Stäng av",async()=>{
         const status=u.suspended?"restore":"suspend";if(!confirm(status==="suspend"?"Vill du stänga av kontot?":"Vill du återställa kontot?"))return;
-        try{await api("/api/admin",{action:"user_status",id:u.id,status});await loadView("users");}catch(e){viewNotice(e.message);}
+        try{await api("/api/highscores?admin=1",{action:"user_status",id:u.id,status});await loadView("users");}catch(e){viewNotice(e.message);}
       },u.suspended?"small":"small danger"));root.append(tr);
     }
   }
@@ -144,11 +144,11 @@
       const tr=document.createElement("tr");cell(tr,score.nickname);cell(tr,labels[score.game]||score.game);cell(tr,score.total?score.score+" / "+score.total:String(score.score));cell(tr,date(score.created_at));
       const status=cell(tr,"");const tag=document.createElement("span");tag.className="tag"+(score.hidden?" warn":"");tag.textContent=score.hidden?"Dolt":"Synligt";status.append(tag);
       const action=cell(tr,"");
-      if(score.hidden)action.append(makeButton("Återställ",async()=>{try{await api("/api/admin",{action:"score_status",id:score.id,game:score.game,status:"restore"});await loadView("scores");}catch(e){viewNotice(e.message);}}));
+      if(score.hidden)action.append(makeButton("Återställ",async()=>{try{await api("/api/highscores?admin=1",{action:"score_status",id:score.id,game:score.game,status:"restore"});await loadView("scores");}catch(e){viewNotice(e.message);}}));
       else{
         const select=document.createElement("select");select.setAttribute("aria-label","Orsak till moderering");
         for(const [v,t] of [["invalid","Felaktig poäng"],["inappropriate","Olämpligt innehåll"],["test","Testresultat"],["other","Annat"]]){const o=document.createElement("option");o.value=v;o.textContent=t;select.append(o);}
-        action.append(select,makeButton("Dölj",async()=>{if(!confirm("Dölj resultatet från topplistorna?"))return;try{await api("/api/admin",{action:"score_status",id:score.id,game:score.game,status:"hide",reason:select.value});await loadView("scores");}catch(e){viewNotice(e.message);}}));
+        action.append(select,makeButton("Dölj",async()=>{if(!confirm("Dölj resultatet från topplistorna?"))return;try{await api("/api/highscores?admin=1",{action:"score_status",id:score.id,game:score.game,status:"hide",reason:select.value});await loadView("scores");}catch(e){viewNotice(e.message);}}));
       }
       root.append(tr);
     }
@@ -160,7 +160,7 @@
       const statusCell=cell(tr,"");const tag=document.createElement("span");tag.className="tag";tag.textContent=labels[req.status]||req.status;statusCell.append(tag);
       const action=cell(tr,"");const select=document.createElement("select");select.setAttribute("aria-label","Ärendestatus");
       for(const [v,t] of [["new","Nytt"],["in_progress","Pågår"],["completed","Klart"]]){const option=document.createElement("option");option.value=v;option.textContent=t;option.selected=v===req.status;select.append(option);}
-      action.append(select,makeButton("Spara",async()=>{try{await api("/api/admin",{action:"privacy_update",id:req.id,status:select.value});await loadView("privacy");}catch(e){viewNotice(e.message);}}));root.append(tr);
+      action.append(select,makeButton("Spara",async()=>{try{await api("/api/highscores?admin=1",{action:"privacy_update",id:req.id,status:select.value});await loadView("privacy");}catch(e){viewNotice(e.message);}}));root.append(tr);
     }
   }
   function renderAudit(rows){
@@ -169,7 +169,7 @@
   }
   $("#privacyForm").addEventListener("submit",async e=>{
     e.preventDefault();const username=$("#requestUsername").value.trim();
-    try{await api("/api/admin",{action:"privacy_create",requestType:$("#requestType").value,username:username||null});$("#requestUsername").value="";await loadView("privacy");viewNotice("Ärendet registrerades.",true);}
+    try{await api("/api/highscores?admin=1",{action:"privacy_create",requestType:$("#requestType").value,username:username||null});$("#requestUsername").value="";await loadView("privacy");viewNotice("Ärendet registrerades.",true);}
     catch(err){viewNotice(err.message||"Ärendet kunde inte registreras.");}
   });
   $$(".nav button").forEach(b=>b.addEventListener("click",()=>loadView(b.dataset.view)));
