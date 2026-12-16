@@ -69,7 +69,7 @@
     notice("Skanna QR-koden och ange den första appkoden.",true);
   }
   async function completeMfa(){
-    const code=$("#totpCode").value.trim();if(!factorId||!/^\\d{6,8}$/.test(code)){notice("Skriv in koden från autentiseringsappen.");return;}
+    const code=$("#totpCode").value.trim();if(!factorId||!/^\d{6,8}$/.test(code)){notice("Skriv in koden från autentiseringsappen.");return;}
     $("#verifyTotp").disabled=true;
     try{
       const {data:challenge,error:challengeError}=await auth.auth.mfa.challenge({factorId});if(challengeError)throw challengeError;
@@ -96,7 +96,7 @@
     finally{setTimeout(()=>$("#sendCode").disabled=false,60000);}
   });
   $("#verifyEmail").addEventListener("click",async()=>{
-    const token=$("#emailCode").value.trim();if(!/^\\d{6,8}$/.test(token)){notice("Skriv in engångskoden från mejlet.");return;}
+    const token=$("#emailCode").value.trim();if(!/^\d{6,8}$/.test(token)){notice("Skriv in engångskoden från mejlet.");return;}
     $("#verifyEmail").disabled=true;
     try{const {error}=await auth.auth.verifyOtp({email:EMAIL,token,type:"email"});if(error)throw error;await afterEmail();}
     catch(e){notice(e.message||"Koden kunde inte verifieras.");}
