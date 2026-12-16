@@ -51,6 +51,7 @@ async function listScores(db){
   }));
 }
 module.exports=async(req,res)=>{
+  res.setHeader("Cache-Control","no-store, private");
   try{
     const {db,user}=await requireAdmin(req);
     if(req.method==="GET"){
