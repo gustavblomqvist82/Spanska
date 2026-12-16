@@ -14,7 +14,7 @@ function client(){
   return createClient(url,key,{auth:{autoRefreshToken:false,persistSession:false}});
 }
 async function requireAdmin(req){
-  const token=(req.headers.authorization||"").replace(/^Bearer\\s+/i,"");
+  const token=(req.headers.authorization||"").replace(/^Bearer\s+/i,"");
   if(!token)throw Object.assign(new Error("Logga in som administratör."),{status:401});
   const db=client();
   const [{data:claimsData,error:claimsError},{data:userData,error:userError}]=await Promise.all([
@@ -108,7 +108,7 @@ module.exports=async(req,res)=>{
     }
     if(body.action==="score_status"){
       const game=String(body.game||"");
-      if(!["quiz","worm","sentence","spelling"].includes(game)||!/^\\d+$/.test(String(body.id||""))||!["hide","restore"].includes(body.status))throw Error("Kontrollera highscorevalet.");
+      if(!["quiz","worm","sentence","spelling"].includes(game)||!/^\d+$/.test(String(body.id||""))||!["hide","restore"].includes(body.status))throw Error("Kontrollera highscorevalet.");
       const hidden=body.status==="hide";
       const reason=String(body.reason||"");
       if(hidden&&!SCORE_REASONS.has(reason))throw Error("Välj en orsak till att dölja resultatet.");
