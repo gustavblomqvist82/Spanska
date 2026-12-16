@@ -13,15 +13,17 @@ function validResult(game,score,total){
 }
 module.exports=async(req,res)=>{
   try{
+    if(req.query?.admin==="1")return require("./_lib/admin-handler")(req,res);
     const ctx=await user(req);
     if(req.method==="GET"){
       if(!method(req,res,"GET"))return;
       const game=String(req.query?.game||"");
       if(!GAMES.has(game))throw Error("Ogiltigt spel.");
       const scoresTable=game==="quiz"?"quiz_results":"game_highscores";
-      let query=ctx.client.from(scoresTable).select("user_id,score,total,created_at");
-      if(game!=="quiz")query=query.eq("game",game);
-      const {data,error}=await query.order("score",{ascending:false}).order("total",{ascending:false,nullsFirst:false}).order("created_at",{ascending:true}).limit(5000);
+      const buildQuery=()=>{let q=ctx.client.from(scoresTable).select("user_id,score,total,created_at");if(game!=="quiz")q=q.eq("game",game);return q.order("score",{ascending:false}).order("total",{ascending:false,nullsFirst:false}).order("created_at",{ascending:true}).limit(5000);};
+      let result=await buildQuery().is("admin_hidden_at",null);
+      if(result.error&&(result.error.code==="42703"||result.error.code==="PGRST204"||String(result.error.message||"").includes("admin_hidden_at")))result=await buildQuery();
+      const {data,error}=result;
       if(error)throw error;
       const ids=[...new Set((data||[]).map(row=>row.user_id))];
       const {data:profiles,error:pe}=ids.length?await ctx.client.from("profiles").select("id,nickname").in("id",ids):{data:[],error:null};
