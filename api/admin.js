@@ -58,16 +58,17 @@ module.exports=async(req,res)=>{
       if(!method(req,res,"GET"))return;
       const view=String(req.query?.view||"summary");
       if(view==="summary"){
-        const [profiles,children,suspended,scores,requests]=await Promise.all([
+        const [profiles,children,suspended,quizScores,gameScores,requests]=await Promise.all([
           db.from("profiles").select("id",{count:"exact",head:true}).eq("role","parent"),
           db.from("profiles").select("id",{count:"exact",head:true}).eq("role","child"),
           db.from("profiles").select("id",{count:"exact",head:true}).not("admin_suspended_at","is",null),
+          db.from("quiz_results").select("id",{count:"exact",head:true}),
           db.from("game_highscores").select("id",{count:"exact",head:true}),
           db.from("admin_privacy_requests").select("id",{count:"exact",head:true}).neq("status","completed")
         ]);
-        const errors=[profiles,children,suspended,scores,requests].filter(x=>x.error);
+        const errors=[profiles,children,suspended,quizScores,gameScores,requests].filter(x=>x.error);
         if(errors.length)throw Object.assign(new Error("Översikten är inte tillgänglig. Kontrollera att adminmigrationen är installerad."),{status:503});
-        return send(res,200,{summary:{parents:profiles.count||0,children:children.count||0,suspended:suspended.count||0,highscores:scores.count||0,openPrivacyRequests:requests.count||0}});
+        return send(res,200,{summary:{parents:profiles.count||0,children:children.count||0,suspended:suspended.count||0,highscores:(quizScores.count||0)+(gameScores.count||0),openPrivacyRequests:requests.count||0}});
       }
       if(view==="users"){
         const {data,error}=await db.from("profiles").select("id,username,nickname,role,parent_id,created_at,admin_suspended_at").order("created_at",{ascending:false}).limit(500);
