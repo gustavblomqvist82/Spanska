@@ -89,7 +89,7 @@ async function studentAction(db,body,res){\n const action=body.action;
  const {data:student,error:e}=await db.from("school_students").select("id,status,current_game").eq("session_id",session.id).eq("access_hash",hash(access)).maybeSingle();
  if(e||!student)throw err("Elevsessionen är ogiltig.",401);
  if(student.status==="blocked")throw err("Läraren behöver ge dig en ny kod.",403);
- if(action==="studentStatus")return send(res,200,{status:student.status,session_state:session.state,games:session.selected_games,ends_at:session.ends_at,current_game:student.current_game});
+ if(action==="studentStatus")return send(res,200,{status:student.status,session_state:session.state,games:session.selected_games,ends_at:session.ends_at,current_game:student.current_game,assigned_game:student.assigned_game});
  if(action==="chooseGame"){if(session.state!=="active")throw err("Lektionen är pausad eller avslutad.");if(student.status!=="approved")throw err("Vänta på lärarens godkännande.");if(!session.selected_games.includes(body.game))throw err("Spelet är inte tilldelat.");if(student.assigned_game&&student.assigned_game!==body.game)throw err("Din lärare har valt ett bestämt spel åt dig.");const {error:x}=await db.from("school_students").update({current_game:body.game}).eq("id",student.id);if(x)throw x;return send(res,200,{ok:true});}
  throw err("Okänd åtgärd.");
 }
