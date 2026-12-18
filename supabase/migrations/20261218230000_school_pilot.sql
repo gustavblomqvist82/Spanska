@@ -32,7 +32,7 @@ create table if not exists public.school_students (
  nickname text not null check (char_length(nickname) between 1 and 20),
  access_hash text not null unique,
  status text not null default 'pending' check (status in ('pending','approved','blocked')),
- current_game text check (current_game is null or current_game in ('worm','quiz','sentence','spelling','snake')),
+ current_game text check (current_game is null or current_game in ('worm','quiz','sentence','spelling')),\n assigned_game text check (assigned_game is null or assigned_game in ('worm','quiz','sentence','spelling')),
  joined_at timestamptz not null default now(),
  unique(class_id,nickname)
 );
