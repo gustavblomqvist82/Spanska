@@ -63,7 +63,7 @@ module.exports=async function(req,res){
    }
    if(action==="moderate"){
      if(!["approve","block","stopGame","assignGame"].includes(body.command))throw err("Ogiltig deltagaråtgärd.");
-     const {data:student,error:e}=await db.from("school_students").select("id,status,current_game").eq("id",body.studentId).eq("session_id",session.id).single();if(e||!student)throw err("Eleven hittades inte.",404);
+     const {data:student,error:e}=await db.from("school_students").select("id,status,current_game,assigned_game").eq("id",body.studentId).eq("session_id",session.id).single();if(e||!student)throw err("Eleven hittades inte.",404);
      if(body.command==="approve"){const {error:x}=await db.from("school_students").update({status:"approved"}).eq("id",student.id);if(x)throw x;}
      if(body.command==="block"){const {error:x}=await db.from("school_students").update({status:"blocked"}).eq("id",student.id);if(x)throw x;}
      if(body.command==="stopGame"){const {error:x}=await db.from("school_students").update({current_game:null}).eq("id",student.id);if(x)throw x;}
