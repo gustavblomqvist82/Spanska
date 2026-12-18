@@ -37,11 +37,11 @@ module.exports=async function(req,res){
    const {data,error}=await db.from("school_classes").insert({teacher_id:teacherId,name}).select("id,name").single();
    if(error){if(error.code==="23505")throw err("Du har redan en klass med det namnet.");throw error}return send(res,201,{class:data});
  }
- if(action==="start"){
+ if(action==="createInvite"){
    const cls=await ownedClass(db,teacherId,body.classId),games=[...new Set(Array.isArray(body.games)?body.games:[])];
    if(!games.length||games.some(g=>!GAMES.has(g)))throw err("Välj minst ett giltigt spel.");
    const invite=code(),now=Date.now();
-   const {data,error}=await db.from("school_sessions").insert({class_id:cls.id,invite_hash:hash(invite),invite_expires_at:new Date(now+60*60*1000).toISOString(),started_at:new Date(now).toISOString(),ends_at:new Date(now+90*60*1000).toISOString(),state:"waiting",selected_games:games}).select("id,invite_expires_at,ends_at,state,selected_games").single();
+   const {data,error}=await db.from("school_sessions").insert({class_id:cls.id,invite_hash:hash(invite),invite_expires_at:new Date(now+60*60*1000).toISOString(),started_at:null,ends_at:null,state:"setup",selected_games:games}).select("id,invite_expires_at,ends_at,state,selected_games").single();
    if(error)throw error;return send(res,201,{session:data,invite_code:invite,join_url:"/skollage.html?join="+encodeURIComponent(invite)});
  }
  if(action==="roster"||action==="sessionControl"||action==="moderate"){
@@ -54,8 +54,8 @@ module.exports=async function(req,res){
      if(e)throw e;return send(res,200,{session:{id:session.id,state:session.state,ends_at:session.ends_at,invite_expires_at:session.invite_expires_at,selected_games:session.selected_games},students:data||[]});
    }
    if(action==="sessionControl"){
-     if(!["pause","resume","end"].includes(body.command))throw err("Ogiltig sessionsåtgärd.");
-     const state={pause:"paused",resume:"active",end:"ended"}[body.command],patch={state};
+     if(!["start","pause","resume","end"].includes(body.command))throw err("Ogiltig sessionsåtgärd.");
+     const state={start:"active",pause:"paused",resume:"active",end:"ended"}[body.command],patch={state};\n     if(body.command==="start"){if(session.state!=="setup")throw err("Lektionen kan bara startas från vänteläget.");patch.started_at=new Date().toISOString();patch.ends_at=new Date(Date.now()+90*60*1000).toISOString();}
      if(state==="ended")patch.ended_at=new Date().toISOString();
      const {error:e}=await db.from("school_sessions").update(patch).eq("id",session.id);if(e)throw e;
      if(state==="ended")await db.from("school_students").update({status:"blocked"}).eq("session_id",session.id);
@@ -73,7 +73,7 @@ module.exports=async function(req,res){
    throw err("Okänd åtgärd.");
  }catch(e){return fail(res,e)}
 };
-async function studentAction(db,body,res){
+async function studentAction(db,body,res){\n const action=body.action;
  const invite=String(body.invite||body.code||"").trim().toUpperCase();if(!invite)throw err("Skriv klassens inbjudningskod.");
  const {data:sessions,error}=await db.from("school_sessions").select("id,class_id,state,ends_at,invite_expires_at,selected_games").eq("invite_hash",hash(invite)).limit(1);
  if(error)throw error;const session=sessions?.[0];if(!session||session.state==="ended"||Date.now()>new Date(session.invite_expires_at).getTime())throw err("Inbjudan har gått ut. Be läraren om en ny kod.",410);
@@ -90,7 +90,7 @@ async function studentAction(db,body,res){
  if(e||!student)throw err("Elevsessionen är ogiltig.",401);
  if(student.status==="blocked")throw err("Läraren behöver ge dig en ny kod.",403);
  if(action==="studentStatus")return send(res,200,{status:student.status,session_state:session.state,games:session.selected_games,ends_at:session.ends_at,current_game:student.current_game});
- if(action==="chooseGame"){if(session.state!=="active"&&session.state!=="waiting")throw err("Lektionen är pausad eller avslutad.");if(student.status!=="approved")throw err("Vänta på lärarens godkännande.");if(!session.selected_games.includes(body.game))throw err("Spelet är inte tilldelat.");const {error:x}=await db.from("school_students").update({current_game:body.game}).eq("id",student.id);if(x)throw x;return send(res,200,{ok:true});}
+ if(action==="chooseGame"){if(session.state!=="active")throw err("Lektionen är pausad eller avslutad.");if(student.status!=="approved")throw err("Vänta på lärarens godkännande.");if(!session.selected_games.includes(body.game))throw err("Spelet är inte tilldelat.");const {error:x}=await db.from("school_students").update({current_game:body.game}).eq("id",student.id);if(x)throw x;return send(res,200,{ok:true});}
  throw err("Okänd åtgärd.");
 }
 function reqToken(body){return String(body.access_token||"")}
