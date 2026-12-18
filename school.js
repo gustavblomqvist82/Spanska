@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const $=s=>document.querySelector(s), api=async payload=>{const session=(await window.schoolSupabase.auth.getSession()).data.session;const res=await fetch('/api/school',{method:'POST',headers:{'Content-Type':'application/json',...(session?{Authorization:'Bearer '+session.access_token}:{})},body:JSON.stringify(payload)});const data=await res.json();if(!res.ok)throw Error(data.error||'Något gick fel.');return data};
+const $=s=>document.querySelector(s), api=async payload=>{const session=(await window.schoolSupabase.auth.getSession()).data.session;const res=await fetch('/api/account-role',{method:'POST',headers:{'Content-Type':'application/json',...(session?{Authorization:'Bearer '+session.access_token}:{})},body:JSON.stringify(payload)});const data=await res.json();if(!res.ok)throw Error(data.error||'Något gick fel.');return data};
 const say=(el,msg)=>{if(el)el.textContent=msg};let classId=null, inviteCode=null, poll=null, sessionState='none';
 function addClassButton(item){const b=document.createElement('button');b.className='pill';b.dataset.class=item.id;b.textContent=item.name;$('#classes').append(b)}
 async function loadClasses(){const {classes}=await api({action:'classes'});$('#classes').replaceChildren();classes.forEach(addClassButton);if(classes.length){selectClass(classes[0].id,classes[0].name)}}
