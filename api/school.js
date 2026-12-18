@@ -1,7 +1,7 @@
 const crypto=require("crypto");
 const {admin}=require("./_lib/supabase");
 const {send,fail,method}=require("./_lib/http");
-const GAMES=new Set(["worm","quiz","sentence","spelling","snake"]);
+const GAMES=new Set(["worm","quiz","sentence","spelling"]);
 const BAD=/(?:fuck|f[u*]ck|shit|bitch|asshole|bastard|fan|jävlar|helvete|hora|fitta|kuk|knulla|hata|puta|mierda|joder|cabr[oó]n|coño)/iu;
 function hash(s){return crypto.createHash("sha256").update(s).digest("hex")}
 function secret(){return crypto.randomBytes(24).toString("base64url")}
@@ -48,13 +48,13 @@ module.exports=async function(req,res){
    const cls=await ownedClass(db,teacherId,body.classId);
    let q=db.from("school_sessions").select("*").eq("class_id",cls.id).order("created_at",{ascending:false}).limit(1);
    const {data:rows,error}=await q;if(error)throw error;const session=rows?.[0];if(!session)throw err("Ingen lektion har startat.",404);
-   if(Date.now()>new Date(session.ends_at).getTime()&&session.state!=="ended"){await db.from("school_sessions").update({state:"ended",ended_at:new Date().toISOString()}).eq("id",session.id);session.state="ended";}
+   if(session.ends_at&&Date.now()>new Date(session.ends_at).getTime()&&session.state!=="ended"){await db.from("school_sessions").update({state:"ended",ended_at:new Date().toISOString()}).eq("id",session.id);session.state="ended";}
    if(action==="roster"){
      const {data,error:e}=await db.from("school_students").select("id,nickname,status,current_game,joined_at").eq("session_id",session.id).order("joined_at");
      if(e)throw e;return send(res,200,{session:{id:session.id,state:session.state,ends_at:session.ends_at,invite_expires_at:session.invite_expires_at,selected_games:session.selected_games},students:data||[]});
    }
    if(action==="sessionControl"){
-     if(!["start","pause","resume","end"].includes(body.command))throw err("Ogiltig sessionsåtgärd.");
+     if(!["start","pause","resume","end"].includes(body.command))throw err("Ogiltig sessionsåtgärd.");\n     if(body.command==="start"){const {count,error:pendingError}=await db.from("school_students").select("id",{count:"exact",head:true}).eq("session_id",session.id).eq("status","pending");if(pendingError)throw pendingError;if(count)throw err("Godkänn eller ta bort väntande elever innan du startar lektionen.");}
      const state={start:"active",pause:"paused",resume:"active",end:"ended"}[body.command],patch={state};\n     if(body.command==="start"){if(session.state!=="setup")throw err("Lektionen kan bara startas från vänteläget.");patch.started_at=new Date().toISOString();patch.ends_at=new Date(Date.now()+90*60*1000).toISOString();}
      if(state==="ended")patch.ended_at=new Date().toISOString();
      const {error:e}=await db.from("school_sessions").update(patch).eq("id",session.id);if(e)throw e;
@@ -67,7 +67,7 @@ module.exports=async function(req,res){
      if(body.command==="approve"){const {error:x}=await db.from("school_students").update({status:"approved"}).eq("id",student.id);if(x)throw x;}
      if(body.command==="block"){const {error:x}=await db.from("school_students").update({status:"blocked"}).eq("id",student.id);if(x)throw x;}
      if(body.command==="stopGame"){const {error:x}=await db.from("school_students").update({current_game:null}).eq("id",student.id);if(x)throw x;}
-     if(body.command==="assignGame"){if(!session.selected_games.includes(body.game))throw err("Spelet är inte tilldelat klassen.");const {error:x}=await db.from("school_students").update({current_game:body.game}).eq("id",student.id);if(x)throw x;}
+     if(body.command==="assignGame"){if(!session.selected_games.includes(body.game))throw err("Spelet är inte tilldelat klassen.");const {error:x}=await db.from("school_students").update({current_game:body.game,assigned_game:body.game}).eq("id",student.id);if(x)throw x;}
      return send(res,200,{ok:true});
    }
    throw err("Okänd åtgärd.");
@@ -90,7 +90,7 @@ async function studentAction(db,body,res){\n const action=body.action;
  if(e||!student)throw err("Elevsessionen är ogiltig.",401);
  if(student.status==="blocked")throw err("Läraren behöver ge dig en ny kod.",403);
  if(action==="studentStatus")return send(res,200,{status:student.status,session_state:session.state,games:session.selected_games,ends_at:session.ends_at,current_game:student.current_game});
- if(action==="chooseGame"){if(session.state!=="active")throw err("Lektionen är pausad eller avslutad.");if(student.status!=="approved")throw err("Vänta på lärarens godkännande.");if(!session.selected_games.includes(body.game))throw err("Spelet är inte tilldelat.");const {error:x}=await db.from("school_students").update({current_game:body.game}).eq("id",student.id);if(x)throw x;return send(res,200,{ok:true});}
+ if(action==="chooseGame"){if(session.state!=="active")throw err("Lektionen är pausad eller avslutad.");if(student.status!=="approved")throw err("Vänta på lärarens godkännande.");if(!session.selected_games.includes(body.game))throw err("Spelet är inte tilldelat.");if(student.assigned_game&&student.assigned_game!==body.game)throw err("Din lärare har valt ett bestämt spel åt dig.");const {error:x}=await db.from("school_students").update({current_game:body.game}).eq("id",student.id);if(x)throw x;return send(res,200,{ok:true});}
  throw err("Okänd åtgärd.");
 }
 function reqToken(body){return String(body.access_token||"")}
