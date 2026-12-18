@@ -1,6 +1,6 @@
 const crypto=require("crypto");
-const {admin}=require("./_lib/supabase");
-const {send,fail,method}=require("./_lib/http");
+const {admin}=require("./supabase");
+const {send,fail,method}=require("./http");
 const GAMES=new Set(["worm","quiz","sentence","spelling"]);
 const BAD=/(?:fuck|f[u*]ck|shit|bitch|asshole|bastard|fan|jävlar|helvete|hora|fitta|kuk|knulla|hata|puta|mierda|joder|cabr[oó]n|coño)/iu;
 function hash(s){return crypto.createHash("sha256").update(s).digest("hex")}
