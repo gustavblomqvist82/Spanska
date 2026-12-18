@@ -5,7 +5,7 @@ const GAMES=new Set(["worm","quiz","sentence","spelling"]);
 const BAD=/(?:fuck|f[u*]ck|shit|bitch|asshole|bastard|fan|jävlar|helvete|hora|fitta|kuk|knulla|hata|puta|mierda|joder|cabr[oó]n|coño)/iu;
 function hash(s){return crypto.createHash("sha256").update(s).digest("hex")}
 function secret(){return crypto.randomBytes(24).toString("base64url")}
-function code(){return crypto.randomBytes(5).toString("hex").toUpperCase()}
+function code(){return crypto.randomBytes(12).toString("hex").toUpperCase()}
 function err(message,status=400){return Object.assign(new Error(message),{status})}
 async function teacher(req){
  const token=(req.headers.authorization||"").replace(/^Bearer\s+/i,"");if(!token)throw err("Logga in med lärarkontot först.",401);
@@ -50,7 +50,7 @@ module.exports=async function(req,res){
    const {data:rows,error}=await q;if(error)throw error;const session=rows?.[0];if(!session)throw err("Ingen lektion har startat.",404);
    if(session.ends_at&&Date.now()>new Date(session.ends_at).getTime()&&session.state!=="ended"){await db.from("school_sessions").update({state:"ended",ended_at:new Date().toISOString()}).eq("id",session.id);session.state="ended";}
    if(action==="roster"){
-     const {data,error:e}=await db.from("school_students").select("id,nickname,status,current_game,joined_at").eq("session_id",session.id).order("joined_at");
+     const {data,error:e}=await db.from("school_students").select("id,nickname,status,current_game,assigned_game,joined_at").eq("session_id",session.id).order("joined_at");
      if(e)throw e;return send(res,200,{session:{id:session.id,state:session.state,ends_at:session.ends_at,invite_expires_at:session.invite_expires_at,selected_games:session.selected_games},students:data||[]});
    }
    if(action==="sessionControl"){
