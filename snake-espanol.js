@@ -131,6 +131,11 @@
     });
   }
 
+  function scheduleTicks() {
+    window.clearInterval(timer);
+    scheduleTicks();
+  }
+
   function finish(message) {
     active = false;
     paused = false;
@@ -176,6 +181,7 @@
       if (target.correct) {
         score += 10;
         tickSpeed = Math.max(95, 180 - Math.floor(score / 50) * 10);
+        scheduleTicks();
         messageEl.textContent = '¡Muy bien! ' + target.spanish + ' är rätt. +10 poäng och längre orm!';
       } else {
         score = Math.max(0, score - 5);
@@ -207,7 +213,7 @@
       paused = false;
       pauseButton.textContent = 'Pausa';
       messageEl.textContent = 'Spelet fortsätter!';
-      timer = window.setInterval(tick, tickSpeed);
+      scheduleTicks();
     }
   }
 
