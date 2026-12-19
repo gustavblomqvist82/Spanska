@@ -13,6 +13,94 @@
   const startButton = document.getElementById('snake-start');
   const restartButton = document.getElementById('snake-restart');
   const pauseButton = document.getElementById('snake-pause');
+  const profileKey = 'holaSnakePreviewProfileV1';
+  const skins = [
+    { id: 'grass', name: 'Gräs', cost: 0, head: '#285c43', body: '#86a77f', description: 'Klassisk grön' },
+    { id: 'diamond', name: 'Diamant', cost: 40, head: '#36c9d8', body: '#9beaf0', description: 'Klar diamantblå' },
+    { id: 'emerald', name: 'Smaragd', cost: 60, head: '#087f55', body: '#51c99a', description: 'Djup smaragdgrön' },
+    { id: 'obsidian', name: 'Obsidian', cost: 80, head: '#382d52', body: '#78678e', description: 'Mörk och mystisk' },
+    { id: 'lava', name: 'Lava', cost: 100, head: '#d44724', body: '#f49a39', description: 'Glödande lava' },
+    { id: 'gold', name: 'Guld', cost: 120, head: '#c18a16', body: '#f2d36e', description: 'Skinande guld' },
+    { id: 'ice', name: 'Is', cost: 140, head: '#719fd7', body: '#c2e0fa', description: 'Frostig is' },
+    { id: 'rainbow', name: 'Regnbåge', cost: 200, head: '#a44ac2', body: '#e18aaf', description: 'Färgstark favorit' }
+  ];
+  const defaultProfile = { coins: 0, bestScore: 0, rounds: 0, selectedSkin: 'grass', unlocked: ['grass'] };
+  let profile = loadProfile();
+  let roundPaid = false;
+
+  function loadProfile() {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(profileKey) || 'null');
+      if (!saved || typeof saved !== 'object') return { ...defaultProfile, unlocked: ['grass'] };
+      return {
+        coins: Math.max(0, Number(saved.coins) || 0),
+        bestScore: Math.max(0, Number(saved.bestScore) || 0),
+        rounds: Math.max(0, Number(saved.rounds) || 0),
+        selectedSkin: skins.some((skin) => skin.id === saved.selectedSkin) ? saved.selectedSkin : 'grass',
+        unlocked: Array.isArray(saved.unlocked) ? [...new Set(['grass', ...saved.unlocked.filter((id) => skins.some((skin) => skin.id === id))])] : ['grass']
+      };
+    } catch (error) {
+      return { ...defaultProfile, unlocked: ['grass'] };
+    }
+  }
+
+  function saveProfile() {
+    try { window.localStorage.setItem(profileKey, JSON.stringify(profile)); } catch (error) { /* storage may be disabled */ }
+  }
+
+  function renderProfile() {
+    let section = document.getElementById('snake-profile');
+    if (!section) {
+      section = document.createElement('section');
+      section.id = 'snake-profile';
+      section.className = 'snake-profile';
+      section.innerHTML = '<div class="snake-profile-head"><div><span class="snake-eyebrow">DIN SPELPROFIL · FÖRHANDSVISNING</span><h3>Snake-garaget</h3><p>Spara rekord, samla testmynt och välj orm.</p></div><div class="snake-wallet"><span>🪙</span><strong id="snake-coins">0</strong><small>testmynt</small></div></div><div class="snake-profile-stats"><div><strong id="snake-best">0</strong><span>Bästa poäng</span></div><div><strong id="snake-rounds">0</strong><span>Spelade rundor</span></div><div><strong id="snake-skins-count">1/8</strong><span>Upplåsta skins</span></div></div><div class="snake-shop-head"><h4>Välj din orm</h4><span>Vinn rundor för fler mynt</span></div><div class="snake-skin-grid" id="snake-skin-grid"></div><p class="snake-local-note">Förhandsprofilen sparas endast i den här webbläsaren. Mynt och köp är testdata – de är ännu inte kopplade till ditt konto.</p>';
+      panel.querySelector('.snake-game').appendChild(section);
+    }
+    section.querySelector('#snake-coins').textContent = profile.coins;
+    section.querySelector('#snake-best').textContent = profile.bestScore;
+    section.querySelector('#snake-rounds').textContent = profile.rounds;
+    section.querySelector('#snake-skins-count').textContent = profile.unlocked.length + '/8';
+    section.querySelector('#snake-skin-grid').innerHTML = skins.map((skin) => {
+      const unlocked = profile.unlocked.includes(skin.id);
+      const selected = profile.selectedSkin === skin.id;
+      const action = selected ? 'Vald' : unlocked ? 'Välj skin' : 'Lås upp · ' + skin.cost + ' 🪙';
+      return '<article class="snake-skin-card' + (selected ? ' is-selected' : '') + '"><span class="snake-skin-preview" style="--skin-head:' + skin.head + ';--skin-body:' + skin.body + '"><i></i><i></i><i></i></span><strong>' + skin.name + '</strong><small>' + skin.description + '</small><button type="button" data-snake-skin="' + skin.id + '"' + (selected || (!unlocked && profile.coins < skin.cost) ? ' disabled' : '') + '>' + action + '</button></article>';
+    }).join('');
+  }
+
+  function settleRound() {
+    if (roundPaid) return;
+    roundPaid = true;
+    const earned = Math.max(1, Math.floor(score / 20)) + (score >= 50 ? 3 : 0);
+    profile.coins += earned;
+    profile.rounds += 1;
+    profile.bestScore = Math.max(profile.bestScore, score);
+    saveProfile();
+    renderProfile();
+    messageEl.textContent += ' +' + earned + ' testmynt till din lokala profil.';
+  }
+
+  panel.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-snake-skin]');
+    if (!button) return;
+    const skin = skins.find((item) => item.id === button.dataset.snakeSkin);
+    if (!skin) return;
+    if (!profile.unlocked.includes(skin.id)) {
+      if (profile.coins < skin.cost) return;
+      profile.coins -= skin.cost;
+      profile.unlocked.push(skin.id);
+    }
+    profile.selectedSkin = skin.id;
+    saveProfile();
+    renderProfile();
+    draw();
+  });
+
+  const profileStyle = document.createElement('style');
+  profileStyle.textContent = '.snake-profile{margin-top:28px;padding:24px;border:1px solid var(--line);border-radius:20px;background:#faf8f1}.snake-profile-head,.snake-shop-head{display:flex;justify-content:space-between;align-items:center;gap:16px}.snake-eyebrow{font-size:.72rem;letter-spacing:.12em;font-weight:800;color:var(--green)}.snake-profile h3{margin:5px 0;font:clamp(1.4rem,2vw,2rem) Georgia,serif}.snake-profile-head p{margin:0;color:var(--muted)}.snake-wallet{display:grid;grid-template-columns:auto auto;gap:2px 8px;align-items:center;padding:12px 18px;border-radius:14px;background:#f2e7c9}.snake-wallet strong{font-size:1.5rem;color:#765314}.snake-wallet small{grid-column:2;color:#765314}.snake-profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}.snake-profile-stats div{display:grid;gap:4px;padding:14px;border-radius:12px;background:#fff}.snake-profile-stats strong{font-size:1.35rem;color:var(--green)}.snake-profile-stats span,.snake-skin-card small{font-size:.84rem;color:var(--muted)}.snake-shop-head{margin:16px 0 12px}.snake-shop-head h4{margin:0}.snake-shop-head span{font-size:.85rem;color:var(--muted)}.snake-skin-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.snake-skin-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:center}.snake-skin-card.is-selected{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}.snake-skin-preview{display:flex;align-items:center;gap:3px;height:28px}.snake-skin-preview i{display:block;width:17px;height:17px;border-radius:4px;background:var(--skin-body)}.snake-skin-preview i:first-child{width:20px;height:20px;background:var(--skin-head)}.snake-skin-card button{width:100%;margin-top:auto;padding:8px 7px;border:0;border-radius:20px;background:var(--green);color:white;font-weight:700;cursor:pointer}.snake-skin-card button:disabled{background:#e8e5dc;color:#68685f;cursor:default}.snake-local-note{margin:16px 0 0;font-size:.78rem;color:var(--muted)}@media(max-width:760px){.snake-skin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.snake-profile{padding:16px}.snake-profile-head{align-items:flex-start}.snake-profile-stats div{padding:10px}.snake-shop-head{align-items:flex-start;flex-direction:column}}';
+  document.head.appendChild(profileStyle);
+
 
   const COLS = 48;
   const ROWS = 28;
@@ -125,8 +213,14 @@
       ctx.fillText(label, target.x * CELL + CELL / 2, target.y * CELL + CELL / 2);
     });
 
+    const activeSkin = skins.find((skin) => skin.id === profile.selectedSkin) || skins[0];
     snake.forEach((part, index) => {
-      ctx.fillStyle = index === 0 ? '#285c43' : '#86a77f';
+      if (activeSkin.id === 'rainbow') {
+        const colors = ['#e35d6a', '#f0a33b', '#e7d34a', '#53b77a', '#4d9dd7', '#9a69c7'];
+        ctx.fillStyle = index === 0 ? '#a44ac2' : colors[index % colors.length];
+      } else {
+        ctx.fillStyle = index === 0 ? activeSkin.head : activeSkin.body;
+      }
       ctx.fillRect(part.x * CELL + 2, part.y * CELL + 2, CELL - 4, CELL - 4);
     });
   }
@@ -140,6 +234,7 @@
     active = false;
     paused = false;
     window.clearInterval(timer);
+    settleRound();
     pauseButton.hidden = true;
     timer = null;
     messageEl.textContent = message;
@@ -234,6 +329,7 @@
     direction = 'right';
     nextDirection = 'right';
     score = 0;
+    roundPaid = false;
     usedIds = new Set();
     scoreEl.textContent = 'Poäng: 0';
     startedAt = Date.now();
@@ -276,6 +372,7 @@
     button.addEventListener('click', () => steer(button.dataset.snakeDir));
   });
 
+  renderProfile();
   startButton.addEventListener('click', begin);
   restartButton.addEventListener('click', begin);
   pauseButton.addEventListener('click', togglePause);
