@@ -31,6 +31,8 @@ create table if not exists public.school_students (
  class_id uuid not null references public.school_classes(id) on delete cascade,
  nickname text not null check (char_length(nickname) between 1 and 20),
  access_hash text not null unique,
+ reentry_hash text unique,
+ reentry_expires_at timestamptz,
  status text not null default 'pending' check (status in ('pending','approved','blocked')),
  current_game text check (current_game is null or current_game in ('worm','quiz','sentence','spelling')),
  assigned_game text check (assigned_game is null or assigned_game in ('worm','quiz','sentence','spelling')),
