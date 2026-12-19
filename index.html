@@ -510,6 +510,7 @@
       document.querySelector('#sentence-check').hidden=true;document.querySelector('#sentence-reset').textContent='Spela en ny runda';
       try{await sentenceProgressApi({action:'complete',sessionId:sentenceSessionId});await saveHighScore('sentence',sentenceScore,sentenceRoundItems.length,sentenceSessionId);sentenceFeedback.textContent='Rundan klar! Du klarade '+sentenceScore+' av '+sentenceRoundItems.length+' uppgifter. Det här är ett övningsresultat, inte ett betyg. '+sentenceLevels[sentenceLevel].outcome;sentenceFeedback.dataset.tone='success';}
       catch{sentenceFeedback.textContent='Rundan är klar, men sammanställningen kunde inte sparas just nu. Dina svar kan finnas kvar i historiken.';sentenceFeedback.dataset.tone='error';}
+      await finishSchoolGame('sentence');
     };
     const startSentenceRound=async()=>{
       clearTimeout(sentenceAdvanceTimer);sentenceAdvanceTimer=null;
@@ -520,7 +521,7 @@
       try{await sentenceProgressApi({action:'start',sessionId:sentenceSessionId,level:sentenceLevel,sentenceIds:sentenceRoundItems.map(item=>item.id)});sentenceTrackingReady=true;sentenceLocked=false;sentenceFeedback.textContent='';}
       catch{sentenceFeedback.textContent='Övningshistoriken kunde inte startas. Kontrollera anslutningen och försök igen.';sentenceFeedback.dataset.tone='error';}
     };
-    document.querySelectorAll('.sentence-level').forEach(button=>button.addEventListener('click',()=>{sentenceLevel=button.dataset.sentenceLevel;const maximum=sentenceLevels[sentenceLevel].sentences.length;sentenceRoundCountInput.max=String(maximum);if(Number(sentenceRoundCountInput.value)>maximum)sentenceRoundCountInput.value=String(maximum);startSentenceRound();}));
+    document.querySelectorAll('.sentence-level').forEach(button=>button.addEventListener('click',()=>{if(schoolRoundFinished)return;sentenceLevel=button.dataset.sentenceLevel;const maximum=sentenceLevels[sentenceLevel].sentences.length;sentenceRoundCountInput.max=String(maximum);if(Number(sentenceRoundCountInput.value)>maximum)sentenceRoundCountInput.value=String(maximum);startSentenceRound();}));
     document.querySelector('#sentence-check').addEventListener('click',async()=>{
       if(sentenceLocked||sentenceSaving||sentenceRoundComplete||!sentenceTrackingReady)return;
       const item=sentenceRoundItems[sentenceIndex],actual=[...sentenceAnswer.children].map(token=>token.dataset.word).join(' '),correct=actual===item.es;
@@ -531,7 +532,7 @@
       if(correct){sentenceScore++;sentenceSolved=true;sentenceLocked=true;sentenceAnswer.classList.add('is-correct');sentenceFeedback.textContent='✓ Rätt svar! '+item.es+'. Nästa mening...';sentenceFeedback.dataset.tone='success';document.querySelector('#sentence-score').textContent='Rätt: '+sentenceScore;sentenceAdvanceTimer=setTimeout(()=>{if(sentenceIndex>=sentenceRoundItems.length-1)finishSentenceRound();else{sentenceIndex++;renderSentence();}},1200);}
       else{sentenceLocked=false;sentenceFeedback.textContent='Inte riktigt. Ändra ordningen och kontrollera meningen igen.';sentenceFeedback.dataset.tone='error';}
     });
-    document.querySelector('#sentence-reset').addEventListener('click',()=>{if(sentenceRoundComplete){startSentenceRound();return;}if(sentenceSaving||sentenceLocked)return;renderSentence();});
+    document.querySelector('#sentence-reset').addEventListener('click',()=>{if(schoolRoundFinished)return;if(sentenceRoundComplete){startSentenceRound();return;}if(sentenceSaving||sentenceLocked)return;renderSentence();});
     const spellingLevels = {
       beginner: { outcome:'Efter den här nivån kan du stava korta, vanliga ord utan accenttecken.', words:['sol','mar','pan','flor','luz','casa'] },
       easy: { outcome:'Efter den här nivån kan du stava vanliga ord med flera stavelser och mönster som que och gue.', words:['queso','parque','guitarra','amiga','pequeño','guerra'] },
@@ -595,6 +596,7 @@
       spellingNextButton.textContent='Ny runda';
       spellingReviewButton.hidden=spellingMissed.length===0;
       spellingReviewButton.textContent=spellingMissed.length===1?'Öva det missade ordet':`Öva ${spellingMissed.length} missade ord`;
+      finishSchoolGame('spelling');
     };
     const showSpellingReviewSummary=()=>{
       spellingPhase='reviewSummary';
@@ -634,6 +636,7 @@
       renderSpelling();
     };
     document.querySelectorAll('.spelling-level').forEach(button=>button.addEventListener('click',()=>{
+      if(schoolRoundFinished)return;
       spellingLevel=button.dataset.spellingLevel;
       document.querySelectorAll('.spelling-level').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
       startSpellingRound();
@@ -706,6 +709,7 @@
     spellingCheckButton.addEventListener('click',checkSpelling);
     spellingInput.addEventListener('keydown',event=>{if(event.key==='Enter')checkSpelling();});
     spellingNextButton.addEventListener('click',()=>{
+      if(schoolRoundFinished&&spellingPhase==='summary')return;
       if(spellingPhase==='summary'){startSpellingRound();return;}
       if(spellingPhase==='reviewSummary'){showSpellingSummary();return;}
       if(spellingPhase==='review'){
@@ -735,6 +739,7 @@
     const difficultyButtons = [...document.querySelectorAll('.quiz-difficulty')];
     const gameLaunchers = [...document.querySelectorAll('.game-launcher')];
     gameLaunchers.forEach(button => button.addEventListener('click', () => {
+      if(schoolRoundFinished)return;
       const open = button.getAttribute('aria-expanded') !== 'true';
       gameLaunchers.forEach(item => {
         const active = open && item === button;
@@ -762,6 +767,25 @@
     const schoolAccessToken = sessionStorage.getItem('hola-school-access');
     const schoolInviteCode = sessionStorage.getItem('hola-school-code');
     let schoolLauncherBypass = null;
+    let schoolRoundFinished=false;
+    async function finishSchoolGame(game) {
+      if(!schoolAccessToken||schoolRoundFinished)return;
+      schoolRoundFinished=true;
+      const panel=document.getElementById(game+'-panel');
+      try {
+        const response=await fetch('/api/account-role',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'finishGame',code:schoolInviteCode,access_token:schoolAccessToken,game})});
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error||'Rundan kunde inte avslutas på lektionssidan.');
+        const note=document.createElement('div');note.className='school-round-note card';note.setAttribute('role','status');
+        const text=document.createElement('p');text.textContent='Rundan är klar. Du kan välja ett annat tilldelat spel.';
+        const link=document.createElement('a');link.className='button';link.href='skollage.html?join='+encodeURIComponent(schoolInviteCode);link.textContent='Tillbaka till spelval';
+        note.append(text,link);panel?.prepend(note);
+      } catch(error) {
+        schoolRoundFinished=false;
+        const note=document.createElement('p');note.className='school-round-error';note.setAttribute('role','alert');note.textContent='Rundan är klar, men kunde inte registreras på lektionen. Ladda om sidan och be läraren om hjälp.';
+        panel?.prepend(note);
+      }
+    }
     async function readSchoolStatus() {
       if (!schoolAccessToken || !schoolInviteCode) return null;
       const response = await fetch('/api/account-role', {
@@ -796,7 +820,7 @@
         try {
           const status = await readSchoolStatus();
           const open = document.querySelector('.game-launcher[aria-expanded="true"]');
-          if (status.session_state !== 'active' || status.status !== 'approved' || (open && status.current_game !== open.dataset.game)) {
+          if (status.session_state !== 'active' || status.status !== 'approved' || status.forced_stop || (open && status.current_game && status.current_game !== open.dataset.game)) {
             gameLaunchers.forEach(item => {
               item.setAttribute('aria-expanded', 'false');
               document.querySelector('#' + item.dataset.game + '-panel').hidden = true;
@@ -865,6 +889,7 @@
       quizNextButton.textContent='Spela igen';
       quizReviewButton.hidden=missedCount===0;
       quizReviewButton.textContent=missedCount===1?'Öva det missade ordet':`Öva ${missedCount} missade ord`;
+      finishSchoolGame('quiz');
     };
     const showQuizQuestion=async()=>{
       if(quizPhase==='reviewComplete'){showQuizSummary();return;}
@@ -968,6 +993,7 @@
       feedback.dataset.tone=correct?'':'error';
     };
     quizNextButton.addEventListener('click',()=>{
+      if(schoolRoundFinished&&quizPhase==='summary')return;
       if(!quizSessionId){startQuiz();return;}
       const answerSubmitted=Boolean(quizAnswerArea.querySelector('.quiz-answer:disabled'));
       if(quizPhase==='review'&&answerSubmitted){quizReviewIndex++;showQuizQuestion();return;}
@@ -980,6 +1006,7 @@
       quizPhase='review';quizReviewIndex=0;quizReviewCorrect=0;showQuizQuestion();
     });
     difficultyButtons.forEach(button=>button.addEventListener('click',()=>{
+      if(schoolRoundFinished)return;
       selectedDifficulty=button.dataset.difficulty;
       difficultyButtons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
       updateDifficultyOutcome();
@@ -1056,7 +1083,7 @@
       const bodyToCheck=ate?.correct?worm:worm.slice(0,-1);
       if(head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS||bodyToCheck.some(part=>part.x===head.x&&part.y===head.y)){
         lives--; updateStats();
-        if(lives<=0){running=false;gameOver=true;clearInterval(tick);saveHighScore('worm',score);say(`Spelet slut! Du fick ${score} poäng. Tryck på Starta om för en ny runda.`,'error');document.querySelector('#start-game').textContent='Spela igen';}
+        if(lives<=0){running=false;gameOver=true;clearInterval(tick);saveHighScore('worm',score);finishSchoolGame('worm');say(`Spelet slut! Du fick ${score} poäng. Tryck på Starta om för en ny runda.`,'error');document.querySelector('#start-game').textContent='Spela igen';}
         else {startWorm();say(`Aj! Du krockade. Ett liv kvar: ${lives}. Fortsätt leta efter: ${currentWord[0]}.`,'error');}
         draw();return;
       }
@@ -1078,7 +1105,7 @@
       if(keys[event.key]){event.preventDefault();turn(keys[event.key]);}
     });
     document.querySelectorAll('.touch-controls button').forEach(button=>button.addEventListener('click',()=>turn(button.dataset.dir)));
-    document.querySelector('#start-game').addEventListener('click',startGame);
+    document.querySelector('#start-game').addEventListener('click',()=>{if(!schoolRoundFinished)startGame();});
     startWorm();updateStats();draw();
   </script>
 <dialog id="login-dialog" aria-labelledby="login-dialog-title">
