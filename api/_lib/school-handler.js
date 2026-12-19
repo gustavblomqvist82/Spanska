@@ -54,8 +54,10 @@ module.exports=async function(req,res){
      if(e)throw e;return send(res,200,{session:{id:session.id,state:session.state,ends_at:session.ends_at,invite_expires_at:session.invite_expires_at,selected_games:session.selected_games},students:data||[]});
    }
    if(action==="sessionControl"){
-     if(!["start","pause","resume","end"].includes(body.command))throw err("Ogiltig sessionsåtgärd.");\n     if(body.command==="start"){const {count,error:pendingError}=await db.from("school_students").select("id",{count:"exact",head:true}).eq("session_id",session.id).eq("status","pending");if(pendingError)throw pendingError;if(count)throw err("Godkänn eller ta bort väntande elever innan du startar lektionen.");}
-     const state={start:"active",pause:"paused",resume:"active",end:"ended"}[body.command],patch={state};\n     if(body.command==="start"){if(session.state!=="setup")throw err("Lektionen kan bara startas från vänteläget.");patch.started_at=new Date().toISOString();patch.ends_at=new Date(Date.now()+90*60*1000).toISOString();}
+     if(!["start","pause","resume","end"].includes(body.command))throw err("Ogiltig sessionsåtgärd.");
+     if(body.command==="start"){const {count,error:pendingError}=await db.from("school_students").select("id",{count:"exact",head:true}).eq("session_id",session.id).eq("status","pending");if(pendingError)throw pendingError;if(count)throw err("Godkänn eller ta bort väntande elever innan du startar lektionen.");}
+     const state={start:"active",pause:"paused",resume:"active",end:"ended"}[body.command],patch={state};
+     if(body.command==="start"){if(session.state!=="setup")throw err("Lektionen kan bara startas från vänteläget.");patch.started_at=new Date().toISOString();patch.ends_at=new Date(Date.now()+90*60*1000).toISOString();}
      if(state==="ended")patch.ended_at=new Date().toISOString();
      const {error:e}=await db.from("school_sessions").update(patch).eq("id",session.id);if(e)throw e;
      if(state==="ended")await db.from("school_students").update({status:"blocked"}).eq("session_id",session.id);
@@ -73,7 +75,8 @@ module.exports=async function(req,res){
    throw err("Okänd åtgärd.");
  }catch(e){return fail(res,e)}
 };
-async function studentAction(db,body,res){\n const action=body.action;
+async function studentAction(db,body,res){
+ const action=body.action;
  const invite=String(body.invite||body.code||"").trim().toUpperCase();if(!invite)throw err("Skriv klassens inbjudningskod.");
  const {data:sessions,error}=await db.from("school_sessions").select("id,class_id,state,ends_at,invite_expires_at,selected_games").eq("invite_hash",hash(invite)).limit(1);
  if(error)throw error;const session=sessions?.[0];if(!session||session.state==="ended"||Date.now()>new Date(session.invite_expires_at).getTime())throw err("Inbjudan har gått ut. Be läraren om en ny kod.",410);
