@@ -36,7 +36,7 @@ create table if not exists public.school_students (
  joined_at timestamptz not null default now(),
  unique(class_id,nickname)
 );
-create index if not exists school_students_session_idx on public.school_students(session_id,status,joined_at);
+create unique index if not exists school_students_class_nickname_ci_uq on public.school_students(class_id,lower(nickname));\ncreate index if not exists school_students_session_idx on public.school_students(session_id,status,joined_at);
 alter table public.school_teachers enable row level security;
 alter table public.school_classes enable row level security;
 alter table public.school_sessions enable row level security;
