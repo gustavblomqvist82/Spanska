@@ -84,8 +84,19 @@ async function studentAction(db,body,res){
    const nickname=String(body.nickname||"").trim().replace(/\s+/g," ");
    if(nickname.length<1||nickname.length>20)throw err("Namnet ska vara 1–20 tecken.");
    if(BAD.test(nickname))throw err("Välj ett annat namn.");
-   const access=secret(),{data,error:e}=await db.from("school_students").insert({session_id:session.id,class_id:session.class_id,nickname,access_hash:hash(access),status:"pending"}).select("id,status").single();
-   if(e){if(e.code==="23505")throw err("Namnet används redan i klassen. Välj ett annat.");throw e}
+   const access=secret();
+   const {data:existing,error:lookupError}=await db.from("school_students").select("id,nickname").eq("class_id",session.class_id);
+   if(lookupError)throw lookupError;
+   const prior=(existing||[]).find(x=>x.nickname.toLocaleLowerCase("sv-SE")===nickname.toLocaleLowerCase("sv-SE"));
+   let data,e;
+   if(prior){
+     const result=await db.from("school_students").update({session_id:session.id,access_hash:hash(access),status:"pending",current_game:null,assigned_game:null,joined_at:new Date().toISOString()}).eq("id",prior.id).select("id,status").single();
+     data=result.data;e=result.error;
+   }else{
+     const result=await db.from("school_students").insert({session_id:session.id,class_id:session.class_id,nickname,access_hash:hash(access),status:"pending"}).select("id,status").single();
+     data=result.data;e=result.error;
+   }
+   if(e)throw e;
    return send(res,201,{student:data,access_token:access,state:session.state});
  }
  const access=(reqToken(body));if(!access)throw err("Elevsessionen saknas.",401);
