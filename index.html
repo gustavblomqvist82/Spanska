@@ -274,10 +274,10 @@
     @media (max-width:430px) { nav .nav-button { padding:8px 11px; font-size:.78rem; } #login-dialog { padding:23px; } }
     .game-panel { display:grid; grid-template-columns:minmax(0,1fr) minmax(230px,280px); gap:20px; align-items:start; }
     .game-panel > .section-head { grid-column:1 / -1; }
-    .game-panel > .quiz-game,.game-panel > .worm-game,.game-panel > .sentence-game,.game-panel > .spelling-game { grid-column:1; grid-row:2; max-width:none; }
+    .game-panel > .quiz-game,.game-panel > .worm-game,.game-panel > .sentence-game,.game-panel > .spelling-game,.game-panel > .snake-game { grid-column:1; grid-row:2; max-width:none; }
     .game-panel > .leaderboard { grid-column:2; grid-row:2; position:sticky; top:18px; margin:0; padding:18px; border:1px solid var(--line); border-radius:18px; background:#fffefa; }
     .game-panel > .leaderboard[hidden] { display:none; }
-    @media (max-width:760px) { .game-panel { grid-template-columns:1fr; } .game-panel > .leaderboard { grid-column:1; grid-row:auto; position:static; } .game-panel > .quiz-game,.game-panel > .worm-game,.game-panel > .sentence-game,.game-panel > .spelling-game { grid-row:auto; } }
+    @media (max-width:760px) { .game-panel { grid-template-columns:1fr; } .game-panel > .leaderboard { grid-column:1; grid-row:auto; position:static; } .game-panel > .quiz-game,.game-panel > .worm-game,.game-panel > .sentence-game,.game-panel > .spelling-game,.game-panel > .snake-game { grid-row:auto; } }
   </style>
   <style>html.auth-check body{visibility:hidden}</style>
   <script>document.documentElement.classList.add('auth-check')</script>
@@ -328,6 +328,11 @@
           <span class="number">04</span><h3>Stavning</h3><p>Lyssna på ett spanskt ord och skriv det med rätt bokstäver och accenter.</p><span class="launcher-action">Öppna Stavning <span aria-hidden="true">→</span></span>
         </button>
           <div class="leaderboard" data-highscore-board="spelling" hidden aria-labelledby="spelling-leaderboard-title"><div class="leaderboard-head"><h3 id="spelling-leaderboard-title">Stavningens topplista</h3></div><ol id="spelling-leaderboard" aria-live="polite"><li class="leaderboard-empty">Hämtar topplistan…</li></ol><p class="leaderboard-note">Bästa resultat bland inloggade spelare</p></div>
+        </div>
+        <div class="game-launch-row" data-game-row="snake">
+          <button class="card game-launcher" id="snake-espanol" type="button" data-game="snake" aria-expanded="false" aria-controls="snake-panel">
+            <span class="number">05</span><h3>Snake Español</h3><p>Styr ormen till rätt spanska ord, samla poäng och väx dig längre.</p><span class="launcher-action">Spela Snake Español <span aria-hidden="true">→</span></span>
+          </button>
         </div>
       </div>
       <div class="game-panels">
@@ -391,6 +396,19 @@
       </div>
       
     </div>
+    <div class="game-panel" id="snake-panel" hidden>
+      <div class="section-head"><h2>Snake Español</h2><p>Hitta rätt spanska översättning och väx din orm. En runda är två minuter.</p></div>
+      <div class="snake-game">
+        <div class="snake-stats"><span id="snake-prompt">Redo?</span><strong id="snake-score">Poäng: 0</strong><strong id="snake-time">Tid: 2:00</strong></div>
+        <div class="board-frame"><canvas id="snake-board" width="1440" height="840" aria-label="Snake Español spelplan. Styr med piltangenter eller WASD."></canvas></div>
+        <div class="snake-choices" id="snake-choices" aria-label="Spanska svarsalternativ"></div>
+        <p id="snake-message" class="snake-message" aria-live="polite">Starta spelet och styr ormen mot rätt svar.</p>
+        <div class="touch-controls" aria-label="Pekkontroller">
+          <button type="button" data-snake-dir="up" aria-label="Upp">↑</button><button type="button" data-snake-dir="left" aria-label="Vänster">←</button><button type="button" data-snake-dir="down" aria-label="Ner">↓</button><button type="button" data-snake-dir="right" aria-label="Höger">→</button>
+        </div>
+        <div class="game-controls"><button class="button" id="snake-start" type="button">Starta spelet</button><button class="button" id="snake-pause" type="button" hidden>Pausa</button><button class="button" id="snake-restart" type="button">Börja om</button></div>
+      </div>
+    </div>
     <div class="game-panel" id="spelling-panel" hidden>
       <div class="section-head"><h2>Stavning</h2><p>Lyssna noga och skriv ordet så korrekt du kan.</p></div>
       <div class="spelling-game" aria-labelledby="spelling-title">
@@ -436,8 +454,21 @@
       <p class="creator-credit">Skapad av Gustav Blomqvist</p>
     </div>
   </footer>
-  <script src="wordbank.js"></script>
-  <script src="sentence-data.js"></script>
+  <style>
+    .snake-game{width:min(1600px,calc(100vw - 48px));max-width:none;position:relative;left:50%;transform:translateX(-50%);margin:0;padding:clamp(16px,2.2vw,32px);background:#fffdf8;border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 32px #1728200b}
+    .snake-stats{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;color:var(--muted);font-size:1.05rem}
+    .snake-stats span{font-weight:800;color:var(--green)}
+    .snake-game .board-frame{width:100%;max-width:none;margin:auto;background:#f0eee5;border:1px solid #dcd8cc;border-radius:14px;overflow-x:auto;overflow-y:hidden}
+    #snake-board{display:block;width:100%;height:auto;image-rendering:pixelated}
+    .snake-choices{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 8px}
+    .snake-choice{margin:0;min-width:110px}
+    .snake-message{text-align:center;min-height:1.6em;color:var(--muted)}
+    .snake-game .game-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+    @media(max-width:720px){.snake-game{width:calc(100vw - 24px);padding:12px;border-radius:16px}.snake-game .board-frame{overscroll-behavior-x:contain}#snake-board{width:100%;min-width:900px}.snake-stats{font-size:.9rem}}
+    @media(max-width:520px){.snake-choice{flex:1;min-width:0;padding:10px 12px}}
+  </style>
+\n  <script src="wordbank.js"></script>
+  <script src="sentence-data.js"></script>\n  <script src="snake-espanol.js" defer></script>
   <script>
 
     const sentenceLevels = window.HolaSentenceBank;
