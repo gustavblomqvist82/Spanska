@@ -329,6 +329,11 @@
         </button>
           <div class="leaderboard" data-highscore-board="spelling" hidden aria-labelledby="spelling-leaderboard-title"><div class="leaderboard-head"><h3 id="spelling-leaderboard-title">Stavningens topplista</h3></div><ol id="spelling-leaderboard" aria-live="polite"><li class="leaderboard-empty">Hämtar topplistan…</li></ol><p class="leaderboard-note">Bästa resultat bland inloggade spelare</p></div>
         </div>
+        <div class="game-launch-row" data-game-row="snake">
+          <button class="card game-launcher" id="snake-espanol" type="button" data-game="snake" aria-expanded="false" aria-controls="snake-panel">
+            <span class="number">05</span><h3>Snake Español</h3><p>Styr ormen till rätt spanska ord, samla poäng och väx dig längre.</p><span class="launcher-action">Spela Snake Español <span aria-hidden="true">→</span></span>
+          </button>
+        </div>
       </div>
       <div class="game-panels">
     <div class="game-panel" id="quiz-panel" hidden>
@@ -462,7 +467,7 @@
     @media(max-width:520px){.snake-stats{font-size:.9rem}.snake-choice{flex:1;min-width:0;padding:10px 12px}}
   </style>
 \n  <script src="wordbank.js"></script>
-  <script src="sentence-data.js"></script>\n  <script src="snake-espanol.js"></script>
+  <script src="sentence-data.js"></script>\n  <script src="snake-espanol.js" defer></script>
   <script>
 
     const sentenceLevels = window.HolaSentenceBank;
