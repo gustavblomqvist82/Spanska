@@ -79,7 +79,7 @@ async function studentAction(db,body,res){
  const action=body.action;
  const invite=String(body.invite||body.code||"").trim().toUpperCase();if(!invite)throw err("Skriv klassens inbjudningskod.");
  const {data:sessions,error}=await db.from("school_sessions").select("id,class_id,state,ends_at,invite_expires_at,selected_games").eq("invite_hash",hash(invite)).limit(1);
- if(error)throw error;const session=sessions?.[0];if(!session||session.state==="ended"||Date.now()>new Date(session.invite_expires_at).getTime())throw err("Inbjudan har gått ut. Be läraren om en ny kod.",410);
+ if(error)throw error;const session=sessions?.[0];if(!session||session.state==="ended"||(session.state==="active"&&session.ends_at&&Date.now()>new Date(session.ends_at).getTime())||(action==="join"&&Date.now()>new Date(session.invite_expires_at).getTime()))throw err("Inbjudan har gått ut. Be läraren om en ny kod.",410);
  if(action==="join"){
    const nickname=String(body.nickname||"").trim().replace(/\s+/g," ");
    if(nickname.length<1||nickname.length>20)throw err("Namnet ska vara 1–20 tecken.");
@@ -89,7 +89,7 @@ async function studentAction(db,body,res){
    return send(res,201,{student:data,access_token:access,state:session.state});
  }
  const access=(reqToken(body));if(!access)throw err("Elevsessionen saknas.",401);
- const {data:student,error:e}=await db.from("school_students").select("id,status,current_game").eq("session_id",session.id).eq("access_hash",hash(access)).maybeSingle();
+ const {data:student,error:e}=await db.from("school_students").select("id,status,current_game,assigned_game").eq("session_id",session.id).eq("access_hash",hash(access)).maybeSingle();
  if(e||!student)throw err("Elevsessionen är ogiltig.",401);
  if(student.status==="blocked")throw err("Läraren behöver ge dig en ny kod.",403);
  if(action==="studentStatus")return send(res,200,{status:student.status,session_state:session.state,games:session.selected_games,ends_at:session.ends_at,current_game:student.current_game,assigned_game:student.assigned_game});
