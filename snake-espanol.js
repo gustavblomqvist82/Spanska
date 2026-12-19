@@ -102,10 +102,20 @@
   document.head.appendChild(profileStyle);
 
 
-  const COLS = 48;
-  const ROWS = 28;
+  const COLS = 60;
+  const ROWS = 35;
   const CELL = 30;
   const ROUND_SECONDS = 120;
+  canvas.width = COLS * CELL;
+  canvas.height = ROWS * CELL;
+
+  const gameLevels = {
+    beginner: { label: 'Nybörjare', quizLevel: 'beginner', targets: 3, reverse: false, similar: false, outcome: 'Efter den här nivån kan du känna igen vanliga, konkreta ord och enkla översättningar.' },
+    easy: { label: 'Lätt', quizLevel: 'easy', targets: 5, reverse: false, similar: false, outcome: 'Efter den här nivån kan du känna igen vanliga ord med fler stavelser och bygga ett större vardagsordförråd.' },
+    medium: { label: 'Medel', quizLevel: 'medium', targets: 7, reverse: false, similar: true, outcome: 'Efter den här nivån kan du använda ett bredare ordförråd och skilja mellan närliggande svar.' },
+    advanced: { label: 'Avancerad', quizLevel: 'advanced', targets: 9, reverse: true, similar: true, outcome: 'Efter den här nivån kan du möta mer ovanliga ord och översätta i båda riktningarna.' }
+  };
+  let selectedLevel = 'beginner';
   let snake = [];
   let direction = 'right';
   let nextDirection = 'right';
@@ -121,10 +131,10 @@
   let pausedAt = 0;
   let tickSpeed = 180;
 
-  function getWordBank() {
+  function getWordBank(level = selectedLevel) {
     try {
-      return window.HolaWordBank.getWords({ level: 'A1' })
-        .filter((entry) => entry.swedish && entry.spanish && entry.spanish.length < 15);
+      return window.HolaWordBank.getWords({ quizLevel: gameLevels[level].quizLevel })
+        .filter((entry) => entry.swedish && entry.spanish && entry.spanish.length < 20);
     } catch (error) {
       return [];
     }
@@ -162,11 +172,16 @@
     currentWord = pool[Math.floor(Math.random() * pool.length)];
     usedIds.add(currentWord.id);
 
-    const alternatives = shuffle(words.filter((entry) =>
+    let distractorPool = words.filter((entry) =>
       entry.id !== currentWord.id &&
       entry.spanish.toLocaleLowerCase('es') !== currentWord.spanish.toLocaleLowerCase('es')
-    )).slice(0, 2);
-
+    );
+    if (gameLevels[selectedLevel].similar) {
+      const sameTopic = distractorPool.filter((entry) => entry.topic === currentWord.topic);
+      if (sameTopic.length >= gameLevels[selectedLevel].targets - 1) distractorPool = sameTopic;
+    }
+    const alternatives = shuffle(distractorPool).slice(0, gameLevels[selectedLevel].targets - 1);
+    const reverse = gameLevels[selectedLevel].reverse;
     const choices = shuffle([
       { ...currentWord, correct: true },
       ...alternatives.map((entry) => ({ ...entry, correct: false }))
@@ -176,10 +191,12 @@
     targets = choices.map((entry) => {
       const point = randomFreeCell(reserved);
       if (point) reserved.push(point);
-      return { ...entry, ...point };
+      return { ...entry, displayText: reverse ? entry.swedish : entry.spanish, ...point };
     }).filter((entry) => Number.isInteger(entry.x) && Number.isInteger(entry.y));
 
-    promptEl.textContent = 'Vad heter ”' + currentWord.swedish + '” på spanska?';
+    promptEl.textContent = reverse
+      ? 'Vad betyder ”' + currentWord.spanish + '” på svenska?'
+      : 'Vad heter ”' + currentWord.swedish + '” på spanska?';
   }
 
   function draw() {
@@ -209,7 +226,7 @@
       ctx.font = 'bold 13px system-ui';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const label = target.spanish.length > 12 ? target.spanish.slice(0, 11) + '…' : target.spanish;
+      const label = target.displayText.length > 12 ? target.displayText.slice(0, 11) + '…' : target.displayText;
       ctx.fillText(label, target.x * CELL + CELL / 2, target.y * CELL + CELL / 2);
     });
 
@@ -277,11 +294,11 @@
         score += 10;
         tickSpeed = Math.max(95, 180 - Math.floor(score / 50) * 10);
         scheduleTicks();
-        messageEl.textContent = '¡Muy bien! ' + target.spanish + ' är rätt. +10 poäng och längre orm!';
+        messageEl.textContent = '¡Muy bien! ' + (gameLevels[selectedLevel].reverse ? target.swedish : target.spanish) + ' är rätt. +10 poäng och längre orm!';
       } else {
         score = Math.max(0, score - 5);
         snake.pop();
-        messageEl.textContent = 'Inte riktigt! Rätt svar var ' + currentWord.spanish + '. −5 poäng.';
+        messageEl.textContent = 'Inte riktigt! Rätt svar var ' + (gameLevels[selectedLevel].reverse ? currentWord.swedish : currentWord.spanish) + '. −5 poäng.';
       }
       scoreEl.textContent = 'Poäng: ' + score;
       nextQuestion();
@@ -319,9 +336,9 @@
   }
 
   function begin() {
-    words = getWordBank();
-    if (words.length < 3) {
-      messageEl.textContent = 'Ordlistan kunde inte laddas. Ladda om sidan och försök igen.';
+    words = getWordBank(selectedLevel);
+    if (words.length < gameLevels[selectedLevel].targets) {
+      messageEl.textContent = 'Det finns inte tillräckligt många ord för den här nivån ännu. Välj en lättare nivå.';
       return;
     }
 
@@ -339,7 +356,9 @@
     pauseButton.hidden = false;
     pauseButton.textContent = 'Pausa';
     startButton.hidden = true;
-    messageEl.textContent = 'Styr mot det spanska ord som betyder det svenska ordet. Rätt svar ger +10 och växer ormen. Fel svar ger −5.';
+    messageEl.textContent = gameLevels[selectedLevel].reverse
+      ? 'Styr mot det svenska ord som motsvarar den spanska ledtråden. Rätt svar ger +10 och växer ormen. Fel svar ger −5.'
+      : 'Styr mot det spanska ord som betyder den svenska ledtråden. Rätt svar ger +10 och växer ormen. Fel svar ger −5.';
     nextQuestion();
     draw();
     updateClock();
@@ -372,6 +391,26 @@
     button.addEventListener('click', () => steer(button.dataset.snakeDir));
   });
 
+  const levelPicker = document.createElement('div');
+  levelPicker.className = 'snake-level-picker';
+  levelPicker.innerHTML = '<div class="snake-level-head"><strong>Välj nivå</strong><span>Webbplatsens egna träningssteg</span></div><div class="snake-level-buttons" role="group" aria-label="Välj svårighetsgrad">' +
+    Object.entries(gameLevels).map(([id, level]) => '<button type="button" class="snake-level-button" data-snake-level="' + id + '" aria-pressed="' + String(id === selectedLevel) + '">' + level.label + ' · ' + level.targets + ' ord</button>').join('') +
+    '</div><p class="snake-level-outcome" id="snake-level-outcome">' + gameLevels[selectedLevel].outcome + '</p>';
+  panel.querySelector('.board-frame').before(levelPicker);
+  const levelStyle = document.createElement('style');
+  levelStyle.textContent = '.snake-game{width:min(1900px,calc(100vw - 32px))}.snake-game .board-frame{width:100%}.snake-game .board-frame #snake-board{width:100%;min-width:0}.snake-level-picker{margin:0 0 14px;padding:15px 17px;border:1px solid var(--line);border-radius:15px;background:#faf8f1}.snake-level-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.snake-level-head span{font-size:.82rem;color:var(--muted)}.snake-level-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.snake-level-button{padding:10px 8px;border:1px solid #e9e3d8;border-radius:11px;background:#fffefa;color:var(--ink);font:inherit;font-weight:750;cursor:pointer}.snake-level-button[aria-pressed=true]{border-color:var(--green);background:#e8f0e3;color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}.snake-level-button:disabled{opacity:.55;cursor:not-allowed}.snake-level-outcome{margin:10px 0 0;color:var(--muted);font-size:.9rem}@media(max-width:720px){.snake-level-buttons{grid-template-columns:1fr 1fr}.snake-level-head{align-items:flex-start;flex-direction:column}.snake-game{width:calc(100vw - 24px)}}';
+  document.head.appendChild(levelStyle);
+  levelPicker.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-snake-level]');
+    if (!button || active) return;
+    selectedLevel = button.dataset.snakeLevel;
+    levelPicker.querySelectorAll('[data-snake-level]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+    levelPicker.querySelector('#snake-level-outcome').textContent = gameLevels[selectedLevel].outcome;
+    messageEl.textContent = 'Nivån ' + gameLevels[selectedLevel].label + ' är vald. Starta när du är redo.';
+  });
+  const syncLevelButtons = () => levelPicker.querySelectorAll('[data-snake-level]').forEach((button) => { button.disabled = active; });
+  const levelObserver = new MutationObserver(syncLevelButtons);
+  levelObserver.observe(startButton, { attributes: true, attributeFilter: ['hidden'] });
   renderProfile();
   startButton.addEventListener('click', begin);
   restartButton.addEventListener('click', begin);
