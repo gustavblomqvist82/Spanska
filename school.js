@@ -19,5 +19,6 @@ const params=new URLSearchParams(location.search);if(params.has('join')){$('#cla
 const cfg=window.SUPABASE_CONFIG||{};window.schoolSupabase=window.supabase.createClient(cfg.url,cfg.publishableKey);
 window.schoolSupabase.auth.onAuthStateChange(async(_event,session)=>{if(!session)return;$('#teacher-auth').classList.add('hidden');$('#teacher-app').classList.remove('hidden');try{await api({action:'register'});await loadClasses();clearInterval(poll);poll=setInterval(()=>refreshRoster().catch(()=>{}),4000)}catch(e){say($('#login-note'),e.message)}});
 if(!cfg.url||!cfg.publishableKey){say($('#login-note'),'Supabase är inte konfigurerat. Lärarinloggningen kan inte användas ännu.')}
+if(sessionStorage.getItem('hola-school-access')&&sessionStorage.getItem('hola-school-code')===params.get('join'))$('#student-form').hidden=true;
 if(sessionStorage.getItem('hola-school-access'))startStudentPoll();
 })();
