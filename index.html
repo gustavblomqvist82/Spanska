@@ -274,10 +274,10 @@
     @media (max-width:430px) { nav .nav-button { padding:8px 11px; font-size:.78rem; } #login-dialog { padding:23px; } }
     .game-panel { display:grid; grid-template-columns:minmax(0,1fr) minmax(230px,280px); gap:20px; align-items:start; }
     .game-panel > .section-head { grid-column:1 / -1; }
-    .game-panel > .quiz-game,.game-panel > .worm-game,.game-panel > .sentence-game,.game-panel > .spelling-game { grid-column:1; grid-row:2; max-width:none; }
+    .game-panel > .quiz-game,.game-panel > .worm-game,.game-panel > .sentence-game,.game-panel > .spelling-game,.game-panel > .snake-game { grid-column:1; grid-row:2; max-width:none; }
     .game-panel > .leaderboard { grid-column:2; grid-row:2; position:sticky; top:18px; margin:0; padding:18px; border:1px solid var(--line); border-radius:18px; background:#fffefa; }
     .game-panel > .leaderboard[hidden] { display:none; }
-    @media (max-width:760px) { .game-panel { grid-template-columns:1fr; } .game-panel > .leaderboard { grid-column:1; grid-row:auto; position:static; } .game-panel > .quiz-game,.game-panel > .worm-game,.game-panel > .sentence-game,.game-panel > .spelling-game { grid-row:auto; } }
+    @media (max-width:760px) { .game-panel { grid-template-columns:1fr; } .game-panel > .leaderboard { grid-column:1; grid-row:auto; position:static; } .game-panel > .quiz-game,.game-panel > .worm-game,.game-panel > .sentence-game,.game-panel > .spelling-game,.game-panel > .snake-game { grid-row:auto; } }
   </style>
   <style>html.auth-check body{visibility:hidden}</style>
   <script>document.documentElement.classList.add('auth-check')</script>
@@ -406,7 +406,7 @@
         <div class="touch-controls" aria-label="Pekkontroller">
           <button type="button" data-snake-dir="up" aria-label="Upp">↑</button><button type="button" data-snake-dir="left" aria-label="Vänster">←</button><button type="button" data-snake-dir="down" aria-label="Ner">↓</button><button type="button" data-snake-dir="right" aria-label="Höger">→</button>
         </div>
-        <div class="game-controls"><button class="button" id="snake-start" type="button">Starta spelet</button><button class="button" id="snake-restart" type="button">Börja om</button></div>
+        <div class="game-controls"><button class="button" id="snake-start" type="button">Starta spelet</button><button class="button" id="snake-pause" type="button" hidden>Pausa</button><button class="button" id="snake-restart" type="button">Börja om</button></div>
       </div>
     </div>
     <div class="game-panel" id="spelling-panel" hidden>
