@@ -14,6 +14,7 @@ function validResult(game,score,total){
 module.exports=async(req,res)=>{
   try{
     if(req.query?.admin==="1")return require("./_lib/admin-handler")(req,res);
+    if(req.query?.feature==="snake-room"||req.body?.feature==="snake-room")return require("./_lib/snake-room-handler")(req,res);
     const ctx=await user(req);
     if(req.method==="GET"){
       if(!method(req,res,"GET"))return;
