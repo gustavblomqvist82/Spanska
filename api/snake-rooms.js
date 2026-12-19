@@ -10,6 +10,7 @@ async function roomDetails(db,code,userId){
     .eq("code",code).maybeSingle();
   if(error)throw error;
   if(!room)throw err("Rummet hittades inte.",404);
+  if(room.status==="waiting"&&new Date(room.expires_at).getTime()<=Date.now())throw err("Rummet har gått ut.",404);
   const {data:membership,error:me}=await db.from("snake_room_players")
     .select("id").eq("room_id",room.id).eq("user_id",userId).maybeSingle();
   if(me)throw me;
@@ -24,6 +25,8 @@ async function roomDetails(db,code,userId){
 module.exports=async(req,res)=>{
   try{
     const ctx=await user(req),db=ctx.client;
+    const {error:cleanupError}=await db.from("snake_rooms").delete().eq("status","waiting").lt("expires_at",new Date().toISOString());
+    if(cleanupError)throw cleanupError;
     if(req.method==="GET"){
       if(!method(req,res,"GET"))return;
       const code=String(req.query?.code||"").trim().toUpperCase();
