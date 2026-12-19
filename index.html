@@ -758,6 +758,61 @@
       if (open) document.querySelector(`#${button.dataset.game}-panel`).scrollIntoView({behavior:'smooth',block:'start'});
     }));
 
+    // In a teacher-led lesson, only the server-approved game can open.
+    const schoolAccessToken = sessionStorage.getItem('hola-school-access');
+    const schoolInviteCode = sessionStorage.getItem('hola-school-code');
+    let schoolLauncherBypass = null;
+    async function readSchoolStatus() {
+      if (!schoolAccessToken || !schoolInviteCode) return null;
+      const response = await fetch('/api/account-role', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'studentStatus', code: schoolInviteCode, access_token: schoolAccessToken })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Lektionssessionen är inte längre aktiv.');
+      return data;
+    }
+    document.addEventListener('click', async event => {
+      const button = event.target.closest('.game-launcher');
+      if (!button || !schoolAccessToken || button === schoolLauncherBypass) {
+        if (button === schoolLauncherBypass) schoolLauncherBypass = null;
+        return;
+      }
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      try {
+        const status = await readSchoolStatus();
+        if (status.status !== 'approved' || status.session_state !== 'active') throw new Error('Lektionen är pausad eller avslutad.');
+        if (status.current_game !== button.dataset.game || (status.assigned_game && status.assigned_game !== button.dataset.game)) throw new Error('Välj spelet som läraren har godkänt.');
+        schoolLauncherBypass = button;
+        button.click();
+      } catch (error) {
+        window.alert(error.message);
+      }
+    }, true);
+    if (schoolAccessToken && schoolInviteCode) {
+      window.setInterval(async () => {
+        try {
+          const status = await readSchoolStatus();
+          const open = document.querySelector('.game-launcher[aria-expanded="true"]');
+          if (status.session_state !== 'active' || status.status !== 'approved' || (open && status.current_game !== open.dataset.game)) {
+            gameLaunchers.forEach(item => {
+              item.setAttribute('aria-expanded', 'false');
+              document.querySelector('#' + item.dataset.game + '-panel').hidden = true;
+            });
+            if (running) { clearInterval(tick); tick = null; running = false; paused = true; draw(); }
+          }
+        } catch {
+          gameLaunchers.forEach(item => {
+            item.setAttribute('aria-expanded', 'false');
+            document.querySelector('#' + item.dataset.game + '-panel').hidden = true;
+          });
+          if (running) { clearInterval(tick); tick = null; running = false; paused = true; draw(); }
+        }
+      }, 2000);
+    }
+
     const difficultySettings = {
       easy: { choices: 3, similar: false, reverse: false },
       medium: { choices: 4, similar: false, reverse: false },
