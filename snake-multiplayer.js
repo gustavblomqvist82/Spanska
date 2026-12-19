@@ -49,7 +49,7 @@
   function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
   async function refresh(){
     if(!activeCode||document.hidden)return;
-    try{const data=await window.SpanskaAuth.api("/api/snake-rooms?code="+encodeURIComponent(activeCode),undefined,"GET");renderPlayersOnly(data);}
+    try{const data=await window.SpanskaAuth.api("/api/highscores?feature=snake-room&code="+encodeURIComponent(activeCode),undefined,"GET");renderPlayersOnly(data);}
     catch(error){if(/hittades inte|inte längre|inte medlem/i.test(error.message)){clearInterval(poll);poll=null;activeCode=null;$("snake-mp-lobby").hidden=true;$("snake-mp-actions").hidden=false;message("Rummet är inte längre tillgängligt.");}}
   }
   function renderPlayersOnly(data){
@@ -59,15 +59,15 @@
   }
   async function post(body){
     busy(true);
-    try{const data=await window.SpanskaAuth.api("/api/snake-rooms",body);render(data);}
+    try{const data=await window.SpanskaAuth.api("/api/highscores",body);render(data);}
     catch(error){message(error.message||"Något gick fel.");}
     finally{busy(false);}
   }
-  $("snake-mp-create").addEventListener("click",()=>post({action:"create",level:$("snake-mp-level").value}));
+  $("snake-mp-create").addEventListener("click",()=>post({feature:"snake-room",action:"create",level:$("snake-mp-level").value}));
   $("snake-mp-join").addEventListener("click",()=>{
     const code=$("snake-mp-code").value.trim().toUpperCase();
     if(!code){message("Skriv in rumskoden först.");return;}
-    post({action:"join",code});
+    post({feature:"snake-room",action:"join",code});
   });
   $("snake-mp-code").addEventListener("input",event=>{event.target.value=event.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,"").slice(0,6);});
   $("snake-mp-copy").addEventListener("click",async()=>{
@@ -76,7 +76,7 @@
   });
   $("snake-mp-leave").addEventListener("click",async()=>{
     if(!activeCode)return;busy(true);
-    try{await window.SpanskaAuth.api("/api/snake-rooms",{action:"leave",code:activeCode});clearInterval(poll);poll=null;activeCode=null;$("snake-mp-lobby").hidden=true;$("snake-mp-actions").hidden=false;message("Du har lämnat rummet.",true);}
+    try{await window.SpanskaAuth.api("/api/highscores",{feature:"snake-room",action:"leave",code:activeCode});clearInterval(poll);poll=null;activeCode=null;$("snake-mp-lobby").hidden=true;$("snake-mp-actions").hidden=false;message("Du har lämnat rummet.",true);}
     catch(error){message(error.message);}
     finally{busy(false);}
   });
