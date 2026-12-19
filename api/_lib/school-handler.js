@@ -73,7 +73,7 @@ module.exports=async function(req,res){
      return send(res,200,{ok:true});
    }
    throw err("Okänd åtgärd.");
- }catch(e){return fail(res,e)}
+ }}catch(e){return fail(res,e)}
 };
 async function studentAction(db,body,res){
  const action=body.action;
