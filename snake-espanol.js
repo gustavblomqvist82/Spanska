@@ -12,6 +12,7 @@
   const messageEl = document.getElementById('snake-message');
   const startButton = document.getElementById('snake-start');
   const restartButton = document.getElementById('snake-restart');
+  const pauseButton = document.getElementById('snake-pause');
 
   const COLS = 48;
   const ROWS = 28;
@@ -28,6 +29,9 @@
   let active = false;
   let words = [];
   let usedIds = new Set();
+  let paused = false;
+  let pausedAt = 0;
+  let tickSpeed = 180;
 
   function getWordBank() {
     try {
@@ -129,7 +133,9 @@
 
   function finish(message) {
     active = false;
+    paused = false;
     window.clearInterval(timer);
+    pauseButton.hidden = true;
     timer = null;
     messageEl.textContent = message;
     startButton.hidden = false;
@@ -169,6 +175,7 @@
     if (target) {
       if (target.correct) {
         score += 10;
+        tickSpeed = Math.max(95, 180 - Math.floor(score / 50) * 10);
         messageEl.textContent = '¡Muy bien! ' + target.spanish + ' är rätt. +10 poäng och längre orm!';
       } else {
         score = Math.max(0, score - 5);
@@ -183,6 +190,25 @@
 
     draw();
     if (updateClock() === 0) finish('Tiden är slut! Du fick ' + score + ' poäng.');
+  }
+
+  function togglePause() {
+    if (!active) return;
+    if (!paused) {
+      paused = true;
+      pausedAt = Date.now();
+      window.clearInterval(timer);
+      timer = null;
+      pauseButton.textContent = 'Fortsätt';
+      messageEl.textContent = 'Spelet är pausat. Tryck Fortsätt eller mellanslag för att spela vidare.';
+      draw();
+    } else {
+      startedAt += Date.now() - pausedAt;
+      paused = false;
+      pauseButton.textContent = 'Pausa';
+      messageEl.textContent = 'Spelet fortsätter!';
+      timer = window.setInterval(tick, tickSpeed);
+    }
   }
 
   function steer(newDirection) {
@@ -206,13 +232,17 @@
     scoreEl.textContent = 'Poäng: 0';
     startedAt = Date.now();
     active = true;
+    paused = false;
+    tickSpeed = 180;
+    pauseButton.hidden = false;
+    pauseButton.textContent = 'Pausa';
     startButton.hidden = true;
     messageEl.textContent = 'Styr mot det spanska ord som betyder det svenska ordet. Rätt svar ger +10 och växer ormen. Fel svar ger −5.';
     nextQuestion();
     draw();
     updateClock();
     window.clearInterval(timer);
-    timer = window.setInterval(tick, 180);
+    timer = window.setInterval(tick, tickSpeed);
   }
 
   const keyDirections = {
@@ -223,8 +253,14 @@
   };
 
   document.addEventListener('keydown', (event) => {
+    if (panel.hidden || !active) return;
+    if (event.code === 'Space' || event.key.toLowerCase() === 'p') {
+      event.preventDefault();
+      togglePause();
+      return;
+    }
     const newDirection = keyDirections[event.key];
-    if (newDirection && !panel.hidden) {
+    if (newDirection) {
       event.preventDefault();
       steer(newDirection);
     }
@@ -236,6 +272,19 @@
 
   startButton.addEventListener('click', begin);
   restartButton.addEventListener('click', begin);
+  pauseButton.addEventListener('click', togglePause);
+
+  document.querySelectorAll('.game-launcher').forEach((launcher) => {
+    launcher.addEventListener('click', () => {
+      window.setTimeout(() => {
+        if (panel.hidden && active && !paused) togglePause();
+      }, 0);
+    });
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && active && !paused) togglePause();
+  });
 
   if (window.location.hash === '#snake-espanol') {
     window.addEventListener('load', () => {
