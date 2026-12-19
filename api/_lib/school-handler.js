@@ -41,7 +41,7 @@ module.exports=async function(req,res){
    const cls=await ownedClass(db,teacherId,body.classId),games=[...new Set(Array.isArray(body.games)?body.games:[])];
    if(!games.length||games.some(g=>!GAMES.has(g)))throw err("Välj minst ett giltigt spel.");
    const {data:previous,error:previousError}=await db.from("school_sessions").select("id").eq("class_id",cls.id).neq("state","ended");if(previousError)throw previousError;
-   for(const old of previous||[]){const {error:e}=await db.from("school_sessions").update({state:"ended",ended_at:new Date().toISOString()}).eq("id",old.id);if(e)throw e;await db.from("school_students").update({status:"blocked",access_hash:hash(secret()),reentry_hash:null,reentry_expires_at:null}).eq("session_id",old.id)}
+   for(const old of previous||[]){const {error:e}=await db.from("school_sessions").update({state:"ended",ended_at:new Date().toISOString()}).eq("id",old.id);if(e)throw e;const {error:studentEndError}=await db.from("school_students").update({reentry_hash:null,reentry_expires_at:null,current_game:null,game_locked:false,forced_stop:false}).eq("session_id",old.id);if(studentEndError)throw studentEndError}
    const invite=code(),now=Date.now();
    const {data,error}=await db.from("school_sessions").insert({class_id:cls.id,invite_hash:hash(invite),invite_expires_at:new Date(now+60*60*1000).toISOString(),started_at:null,ends_at:null,state:"setup",selected_games:games}).select("id,invite_expires_at,ends_at,state,selected_games").single();
    if(error)throw error;return send(res,201,{session:data,invite_code:invite,join_url:"/skollage.html?join="+encodeURIComponent(invite)});
@@ -65,40 +65,42 @@ module.exports=async function(req,res){
      if(body.command==="pause"&&session.state!=="active")throw err("Lektionen kan bara pausas när den pågår.");
      if(body.command==="resume"&&session.state!=="paused")throw err("Lektionen är inte pausad.");
      const {error:e}=await db.from("school_sessions").update(patch).eq("id",session.id);if(e)throw e;
-     if(state==="ended")await db.from("school_students").update({status:"blocked"}).eq("session_id",session.id);
+     if(state==="ended"){const {error:studentEndError}=await db.from("school_students").update({current_game:null,game_locked:false,forced_stop:true,reentry_hash:null,reentry_expires_at:null}).eq("session_id",session.id);if(studentEndError)throw studentEndError;}
      return send(res,200,{ok:true,state});
    }
    if(action==="moderate"){
      if(!["approve","block","stopGame","assignGame","issueReentry"].includes(body.command))throw err("Ogiltig deltagaråtgärd.");
      const {data:student,error:e}=await db.from("school_students").select("id,status,current_game,assigned_game,game_locked,forced_stop").eq("id",body.studentId).eq("session_id",session.id).single();if(e||!student)throw err("Eleven hittades inte.",404);
-     if(body.command==="approve"){const {error:x}=await db.from("school_students").update({status:"approved",game_locked:false,forced_stop:false}).eq("id",student.id);if(x)throw x;}
+     if(body.command==="approve"){if(student.status!=="pending")throw err("Eleven väntar inte på godkännande.");const {error:x}=await db.from("school_students").update({status:"approved",game_locked:false,forced_stop:false}).eq("id",student.id);if(x)throw x;}
      if(body.command==="block"){const {error:x}=await db.from("school_students").update({status:"blocked",access_hash:hash(secret()),reentry_hash:null,reentry_expires_at:null,current_game:null,game_locked:false,forced_stop:true}).eq("id",student.id);if(x)throw x;}
      if(body.command==="issueReentry"){const reentry=code();const {error:x}=await db.from("school_students").update({status:"blocked",access_hash:hash(secret()),reentry_hash:hash(reentry),reentry_expires_at:new Date(Date.now()+60*60*1000).toISOString(),current_game:null,game_locked:false,forced_stop:true}).eq("id",student.id);if(x)throw x;return send(res,200,{ok:true,reentry_code:reentry,expires_in_minutes:60});}
      if(body.command==="stopGame"){const {error:x}=await db.from("school_students").update({current_game:null,game_locked:false,forced_stop:true}).eq("id",student.id);if(x)throw x;}
-     if(body.command==="assignGame"){if(!session.selected_games.includes(body.game))throw err("Spelet är inte tilldelat klassen.");const {error:x}=await db.from("school_students").update({current_game:body.game,assigned_game:body.game,game_locked:false,forced_stop:false}).eq("id",student.id);if(x)throw x;}
+     if(body.command==="assignGame"){if(student.status!=="approved")throw err("Godkänn eleven innan du väljer spel.");if(!session.selected_games.includes(body.game))throw err("Spelet är inte tilldelat klassen.");const {error:x}=await db.from("school_students").update({current_game:body.game,assigned_game:body.game,game_locked:false,forced_stop:false}).eq("id",student.id);if(x)throw x;}
      return send(res,200,{ok:true});
    }
    throw err("Okänd åtgärd.");
  }}catch(e){return fail(res,e)}
 };
 async function studentAction(db,body,res){
- const action=body.action,invite=String(body.invite||body.code||"").trim().toUpperCase();
- if(!invite)throw err("Skriv klassens inbjudningskod.");
- const digest=hash(invite);
- const {data:sessions,error}=await db.from("school_sessions").select("id,class_id,state,ends_at,invite_expires_at,selected_games").eq("invite_hash",digest).limit(1);
- if(error)throw error;
- let session=sessions?.[0],reentryStudent=null;
- if(!session&&action==="join"){
-   const {data:students,error:studentError}=await db.from("school_students").select("id,session_id,class_id,nickname,status,reentry_expires_at").eq("reentry_hash",digest).limit(1);
-   if(studentError)throw studentError;
-   reentryStudent=students?.[0]||null;
-   if(reentryStudent&&reentryStudent.reentry_expires_at&&Date.now()<new Date(reentryStudent.reentry_expires_at).getTime()){
-     const {data:row,error:e}=await db.from("school_sessions").select("id,class_id,state,ends_at,invite_expires_at,selected_games").eq("id",reentryStudent.session_id).maybeSingle();
-     if(e)throw e;session=row||null;
-   }else reentryStudent=null;
- }
- if(!session||session.state==="ended"||(session.state==="active"&&session.ends_at&&Date.now()>new Date(session.ends_at).getTime()))throw err("Inbjudan eller återanslutningskod har gått ut. Be läraren om en ny.",410);
+ const action=body.action;
+ let session=null,reentryStudent=null;
  if(action==="join"){
+   const invite=String(body.invite||body.code||"").trim().toUpperCase();
+   if(!invite)throw err("Skriv klassens inbjudningskod.");
+   const digest=hash(invite);
+   const {data:sessions,error}=await db.from("school_sessions").select("id,class_id,state,ends_at,invite_expires_at,selected_games").eq("invite_hash",digest).limit(1);
+   if(error)throw error;
+   session=sessions?.[0]||null;
+   if(!session){
+     const {data:students,error:studentError}=await db.from("school_students").select("id,session_id,class_id,nickname,status,reentry_expires_at").eq("reentry_hash",digest).limit(1);
+     if(studentError)throw studentError;
+     reentryStudent=students?.[0]||null;
+     if(reentryStudent&&reentryStudent.reentry_expires_at&&Date.now()<new Date(reentryStudent.reentry_expires_at).getTime()){
+       const {data:row,error:e}=await db.from("school_sessions").select("id,class_id,state,ends_at,invite_expires_at,selected_games").eq("id",reentryStudent.session_id).maybeSingle();
+       if(e)throw e;session=row||null;
+     }else reentryStudent=null;
+   }
+   if(!session||session.state==="ended"||(session.state==="active"&&session.ends_at&&Date.now()>new Date(session.ends_at).getTime()))throw err("Inbjudan eller återanslutningskod har gått ut. Be läraren om en ny.",410);
    if(!reentryStudent&&Date.now()>new Date(session.invite_expires_at).getTime())throw err("Inbjudan har gått ut. Be läraren om en ny kod.",410);
    const nickname=String(body.nickname||"").trim().replace(/\s+/g," ");
    if(nickname.length<1||nickname.length>20)throw err("Namnet ska vara 1–20 tecken.");
@@ -119,12 +121,31 @@ async function studentAction(db,body,res){
    if(e)throw e;return send(res,201,{student:data,access_token:access,state:session.state});
  }
  const access=reqToken(body);if(!access)throw err("Elevsessionen saknas.",401);
- const {data:student,error:e}=await db.from("school_students").select("id,status,current_game,assigned_game,game_locked,forced_stop").eq("session_id",session.id).eq("access_hash",hash(access)).maybeSingle();
+ const {data:student,error:e}=await db.from("school_students").select("id,session_id,status,current_game,assigned_game,game_locked,forced_stop").eq("access_hash",hash(access)).maybeSingle();
  if(e||!student)throw err("Elevsessionen är ogiltig.",401);
  if(student.status==="blocked")throw err("Läraren behöver ge dig en ny personlig kod.",403);
+ const {data:activeSession,error:sessionError}=await db.from("school_sessions").select("id,class_id,state,ends_at,selected_games").eq("id",student.session_id).maybeSingle();
+ if(sessionError)throw sessionError;
+ session=activeSession;
+ if(!session||session.state==="ended"||(session.state==="active"&&session.ends_at&&Date.now()>new Date(session.ends_at).getTime()))throw err("Lektionssessionen har avslutats. Be läraren om en ny inbjudan.",410);
  if(action==="studentStatus")return send(res,200,{status:student.status,session_state:session.state,games:session.selected_games,ends_at:session.ends_at,current_game:student.current_game,assigned_game:student.assigned_game,game_locked:student.game_locked,forced_stop:student.forced_stop});
- if(action==="chooseGame"){if(session.state!=="active")throw err("Lektionen är pausad eller avslutad.");if(student.status!=="approved")throw err("Vänta på lärarens godkännande.");if(!session.selected_games.includes(body.game))throw err("Spelet är inte tilldelat.");if(student.assigned_game&&student.assigned_game!==body.game)throw err("Din lärare har valt ett bestämt spel åt dig.");if(student.game_locked&&student.current_game!==body.game)throw err("Slutför spelomgången innan du väljer ett annat spel.");const {error:x}=await db.from("school_students").update({current_game:body.game,game_locked:true,forced_stop:false}).eq("id",student.id);if(x)throw x;return send(res,200,{ok:true});}
- if(action==="finishGame"){if(session.state!=="active"||student.status!=="approved")throw err("Lektionen är inte aktiv.");if(!student.current_game||student.current_game!==body.game)throw err("Det spelet är inte aktivt.");const {error:x}=await db.from("school_students").update({current_game:null,game_locked:false,forced_stop:false}).eq("id",student.id);if(x)throw x;return send(res,200,{ok:true});}
+ if(action==="chooseGame"){
+   if(session.state!=="active")throw err("Lektionen är pausad eller avslutad.");
+   if(student.status!=="approved")throw err("Vänta på lärarens godkännande.");
+   if(!session.selected_games.includes(body.game))throw err("Spelet är inte tilldelat.");
+   if(student.assigned_game&&student.assigned_game!==body.game)throw err("Din lärare har valt ett bestämt spel åt dig.");
+   if(student.game_locked){if(student.current_game!==body.game)throw err("Slutför spelomgången innan du väljer ett annat spel.");return send(res,200,{ok:true});}
+   const {data:started,error:x}=await db.from("school_students").update({current_game:body.game,game_locked:true,forced_stop:false}).eq("id",student.id).eq("game_locked",false).select("id").maybeSingle();
+   if(x)throw x;if(!started)throw err("Ett annat spel har redan startats. Slutför omgången först.",409);
+   return send(res,200,{ok:true});
+ }
+ if(action==="finishGame"){
+   if(session.state!=="active"||student.status!=="approved")throw err("Lektionen är inte aktiv.");
+   if(!student.current_game||student.current_game!==body.game||!student.game_locked)throw err("Det spelet är inte aktivt.");
+   const {data:finished,error:x}=await db.from("school_students").update({current_game:null,game_locked:false,forced_stop:false}).eq("id",student.id).eq("current_game",body.game).eq("game_locked",true).select("id").maybeSingle();
+   if(x)throw x;if(!finished)throw err("Spelet avslutades redan eller avbröts av läraren.",409);
+   return send(res,200,{ok:true});
+ }
  throw err("Okänd åtgärd.");
 }
 function reqToken(body){return String(body.access_token||"")}
