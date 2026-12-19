@@ -13,9 +13,9 @@
   const startButton = document.getElementById('snake-start');
   const restartButton = document.getElementById('snake-restart');
 
-  const COLS = 24;
-  const ROWS = 16;
-  const CELL = 24;
+  const COLS = 48;
+  const ROWS = 28;
+  const CELL = 30;
   const ROUND_SECONDS = 120;
   let snake = [];
   let direction = 'right';
@@ -114,10 +114,10 @@
       ctx.fillStyle = '#d5dfc9';
       ctx.fillRect(target.x * CELL + 1, target.y * CELL + 1, CELL - 2, CELL - 2);
       ctx.fillStyle = '#20291f';
-      ctx.font = 'bold 8px system-ui';
+      ctx.font = 'bold 13px system-ui';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const label = target.spanish.length > 7 ? target.spanish.slice(0, 6) + '…' : target.spanish;
+      const label = target.spanish.length > 12 ? target.spanish.slice(0, 11) + '…' : target.spanish;
       ctx.fillText(label, target.x * CELL + CELL / 2, target.y * CELL + CELL / 2);
     });
 
@@ -198,7 +198,7 @@
       return;
     }
 
-    snake = [{ x: 7, y: 8 }, { x: 6, y: 8 }, { x: 5, y: 8 }];
+    snake = [{ x: 14, y: 14 }, { x: 13, y: 14 }, { x: 12, y: 14 }];
     direction = 'right';
     nextDirection = 'right';
     score = 0;
