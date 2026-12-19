@@ -38,6 +38,13 @@ module.exports=async(req,res)=>{
     const body=req.body||{},action=body.action;
     const nickname=String(ctx.profile.nickname||ctx.profile.username||"Spelare").trim().slice(0,30);
     if(action==="create"){
+      const {data:existingMembership,error:existingError}=await db.from("snake_room_players").select("room_id").eq("user_id",ctx.user.id).limit(1).maybeSingle();
+      if(existingError)throw existingError;
+      if(existingMembership){
+        const {data:existingRoom,error:roomError}=await db.from("snake_rooms").select("code,status,expires_at").eq("id",existingMembership.room_id).maybeSingle();
+        if(roomError)throw roomError;
+        if(existingRoom&&existingRoom.status==="waiting"&&new Date(existingRoom.expires_at).getTime()>Date.now())throw err("Du är redan med i ett öppet rum. Lämna det först.");
+      }
       const level=String(body.level||"beginner");
       if(!LEVELS.has(level))throw err("Välj en giltig svårighetsgrad.");
       let room=null,lastError=null;
