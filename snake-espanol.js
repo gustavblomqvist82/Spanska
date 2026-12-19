@@ -133,7 +133,7 @@
 
   function scheduleTicks() {
     window.clearInterval(timer);
-    scheduleTicks();
+    timer = window.setInterval(tick, tickSpeed);
   }
 
   function finish(message) {
