@@ -40,6 +40,8 @@ module.exports=async function(req,res){
  if(action==="createInvite"){
    const cls=await ownedClass(db,teacherId,body.classId),games=[...new Set(Array.isArray(body.games)?body.games:[])];
    if(!games.length||games.some(g=>!GAMES.has(g)))throw err("Välj minst ett giltigt spel.");
+   const {data:previous,error:previousError}=await db.from("school_sessions").select("id").eq("class_id",cls.id).neq("state","ended");if(previousError)throw previousError;
+   for(const old of previous||[]){const {error:e}=await db.from("school_sessions").update({state:"ended",ended_at:new Date().toISOString()}).eq("id",old.id);if(e)throw e;await db.from("school_students").update({status:"blocked",access_hash:hash(secret()),reentry_hash:null,reentry_expires_at:null}).eq("session_id",old.id)}
    const invite=code(),now=Date.now();
    const {data,error}=await db.from("school_sessions").insert({class_id:cls.id,invite_hash:hash(invite),invite_expires_at:new Date(now+60*60*1000).toISOString(),started_at:null,ends_at:null,state:"setup",selected_games:games}).select("id,invite_expires_at,ends_at,state,selected_games").single();
    if(error)throw error;return send(res,201,{session:data,invite_code:invite,join_url:"/skollage.html?join="+encodeURIComponent(invite)});
