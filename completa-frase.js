@@ -1,149 +1,156 @@
 (() => {
   "use strict";
+
   const LEVELS = {
-    beginner: { label: "Nybörjare", blanks: 1, note: "Korta meningar med vanliga ord. Läs den svenska meningen som stöd." },
-    easy: { label: "Lätt", blanks: 1, note: "Lite längre meningar med vanliga verb, adjektiv och prepositioner." },
-    medium: { label: "Medel", blanks: 2, note: "Två luckor i varje mening. Tänk på verbform och hur orden passar ihop." },
-    advanced: { label: "Avancerad", blanks: 4, note: "Långa meningar med fyra luckor. Håll reda på tempus, bisatser och flera delar av meningen." }
+    beginner: { label: "Nybörjare", blanks: [1], note: "Korta meningar med vanliga ord. Läs den svenska meningen som stöd." },
+    easy: { label: "Lätt", blanks: [1], note: "Lite längre meningar med vanliga verb, adjektiv och prepositioner." },
+    medium: { label: "Medel", blanks: [2, 3], note: "Flera luckor i samma mening. Tänk på verbform och hur orden passar ihop." },
+    advanced: { label: "Avancerad", blanks: [4, 5, 6], note: "Längre meningar med flera luckor och mer avancerad grammatik." },
+    conversation: { label: "Konversation", blanks: [2, 3, 4], note: "Följ samtalet mellan två eller flera personer och fyll i orden som saknas." }
   };
+
+  // Reservfrågor används endast om den gemensamma meningsbanken inte räcker.
   const LEGACY_BANK = {
     beginner: [
       ["Yo ___ pan.", "Jag äter bröd.", ["como","bebo","leo","tengo"], ["como"]],
       ["Ella ___ agua.", "Hon dricker vatten.", ["bebe","come","vive","abre"], ["bebe"]],
       ["El gato ___.", "Katten sover.", ["duerme","corre","canta","lee"], ["duerme"]],
       ["Nosotros ___ aquí.", "Vi bor här.", ["vivimos","bebemos","somos","vemos"], ["vivimos"]],
-      ["Tú ___ un perro.", "Du har en hund.", ["tienes","tiene","tengo","quieres"], ["tienes"]],
-      ["Mi madre ___.", "Min mamma sjunger.", ["canta","come","habla","trabaja"], ["canta"]],
-      ["Yo ___ agua.", "Jag dricker vatten.", ["bebo","como","leo","abro"], ["bebo"]],
-      ["El profesor ___ español.", "Läraren talar spanska.", ["habla","bebe","duerme","compra"], ["habla"]],
-      ["Ana ___ la puerta.", "Ana öppnar dörren.", ["abre","lee","vive","juega"], ["abre"]],
-      ["Los niños ___.", "Barnen leker.", ["juegan","comen","duermen","escriben"], ["juegan"]]
+      ["Tú ___ un perro.", "Du har en hund.", ["tienes","tiene","tengo","quieres"], ["tienes"]]
     ],
     easy: [
       ["La niña come una manzana ___.", "Flickan äter ett rött äpple.", ["roja","rojo","grande","pequeño"], ["roja"]],
       ["Mi hermano ___ español hoy.", "Min bror studerar spanska i dag.", ["estudia","estudio","estudian","estudiar"], ["estudia"]],
       ["Nosotros caminamos ___ el parque.", "Vi promenerar genom parken.", ["por","para","con","sobre"], ["por"]],
       ["El perro pequeño duerme ___.", "Den lilla hunden sover här.", ["aquí","ayer","mañana","nunca"], ["aquí"]],
-      ["Mi amiga compra flores ___ el mercado.", "Min vän köper blommor på marknaden.", ["en","de","a","con"], ["en"]],
-      ["La familia ___ a sus abuelos.", "Familjen hälsar på sina morföräldrar.", ["visita","visitan","visitamos","visitar"], ["visita"]],
-      ["El autobús llega ___ a la estación.", "Bussen kommer sent till stationen.", ["tarde","temprano","bien","pronto"], ["tarde"]],
-      ["Nosotros ___ en la terraza.", "Vi äter frukost på terrassen.", ["desayunamos","cenamos","comemos","bebemos"], ["desayunamos"]],
-      ["La tienda abre ___ la tarde.", "Butiken öppnar på eftermiddagen.", ["por","para","desde","hasta"], ["por"]],
-      ["Ella lleva una chaqueta ___ en invierno.", "Hon har på sig en blå jacka på vintern.", ["azul","azules","azula","azulo"], ["azul"]]
+      ["La familia ___ a sus abuelos.", "Familjen hälsar på sina morföräldrar.", ["visita","visitan","visitamos","visitar"], ["visita"]]
     ],
     medium: [
-      ["Ayer nosotros ___ al mercado y ___ fruta fresca.", "I går gick vi till marknaden och köpte färsk frukt.", ["fuimos","compramos","vamos","compra","salimos","compré"], ["fuimos","compramos"]],
-      ["Mi hermano ___ mucho, pero sus amigos ___ jugar al fútbol.", "Min bror studerar mycket, men hans vänner föredrar att spela fotboll.", ["estudia","prefieren","estudian","prefiere","estudiar","preferir"], ["estudia","prefieren"]],
-      ["Si mañana ___ buen tiempo, ___ una excursión.", "Om det blir fint väder i morgon gör vi en utflykt.", ["hace","haremos","hacemos","hará","hacer","hicimos"], ["hace","haremos"]],
-      ["Laura ___ la cena mientras yo ___ la mesa.", "Laura lagar middagen medan jag dukar bordet.", ["prepara","pongo","preparo","pone","preparar","poner"], ["prepara","pongo"]],
-      ["No ___ salir porque todavía ___ mucho trabajo.", "Jag kan inte gå ut eftersom jag fortfarande har mycket arbete.", ["puedo","tengo","puede","tiene","poder","tener"], ["puedo","tengo"]],
-      ["Cuando mis padres ___, siempre ___ juntos.", "När mina föräldrar kommer lagar vi alltid mat tillsammans.", ["llegan","cocinamos","llega","cocinan","llegar","cocinar"], ["llegan","cocinamos"]],
-      ["El tren ___ tarde y nosotros ___ que esperar.", "Tåget var försenat och vi var tvungna att vänta.", ["llegó","tuvimos","llega","tenemos","llegar","tener"], ["llegó","tuvimos"]],
-      ["¿Puedes ___ la ventana y ___ la luz, por favor?", "Kan du stänga fönstret och släcka lampan, tack?", ["cerrar","apagar","cierra","apaga","cerramos","apagamos"], ["cerrar","apagar"]],
-      ["Mis vecinos ___ en Madrid, pero ___ a menudo.", "Mina grannar bor i Madrid, men reser ofta.", ["viven","viajan","vive","viaja","vivir","viajar"], ["viven","viajan"]],
-      ["Después de clase, ___ mis deberes y ___ un rato.", "Efter lektionen gör jag mina läxor och vilar en stund.", ["hago","descanso","hace","descansa","hacer","descansar"], ["hago","descanso"]]
+      ["Ayer nosotros ___ al mercado y ___ fruta fresca.", "I går gick vi till marknaden och köpte färsk frukt.", ["fuimos","compramos","vamos","compra"], ["fuimos","compramos"]],
+      ["Mi hermano ___ mucho, pero sus amigos ___ jugar al fútbol.", "Min bror studerar mycket, men hans vänner föredrar att spela fotboll.", ["estudia","prefieren","estudian","prefiere"], ["estudia","prefieren"]],
+      ["Si mañana ___ buen tiempo, ___ una excursión.", "Om det blir fint väder i morgon gör vi en utflykt.", ["hace","haremos","hacemos","hará"], ["hace","haremos"]]
     ],
     advanced: [
-      ["Aunque ___ mucho trabajo esta semana, espero ___ el informe antes del viernes y ___ a mis compañeros para que puedan ___lo.", "Även om jag har mycket arbete den här veckan hoppas jag bli klar med rapporten före fredag och skicka den till mina kollegor så att de kan läsa den.", ["tengo","terminar","enviarlo","leer","tenga","termino","envío","leen"], ["tengo","terminar","enviarlo","leer"]],
-      ["Si ___ con más tiempo, ___ el tren, ___ nuestras maletas tranquilamente y no ___ que correr por la estación.", "Om vi hade gått hemifrån tidigare skulle vi ha hunnit med tåget, packat våra väskor i lugn och ro och sluppit springa genom stationen.", ["hubiéramos salido","habríamos tomado","preparado","habríamos tenido","salimos","tomamos","preparamos","tenemos"], ["hubiéramos salido","habríamos tomado","preparado","habríamos tenido"]],
-      ["La profesora nos ___ que ___ atención, ___ las instrucciones y ___ cualquier duda antes del examen.", "Läraren sa åt oss att vara uppmärksamma, läsa instruktionerna och fråga om allt vi undrade över före provet.", ["pidió","prestáramos","leyéramos","preguntáramos","pide","prestamos","leemos","preguntamos"], ["pidió","prestáramos","leyéramos","preguntáramos"]],
-      ["Cuando ___ a la ciudad, ___ una habitación cerca del centro, ___ el equipaje y ___ a conocer el barrio.", "När vi kommer till staden bokar vi ett rum nära centrum, lämnar bagaget och går ut för att upptäcka området.", ["lleguemos","reservaremos","dejaremos","saldremos","llegamos","reservamos","dejamos","salimos"], ["lleguemos","reservaremos","dejaremos","saldremos"]],
-      ["No ___ suficiente con que ___ la verdad; también es importante que ___ las consecuencias y ___ de nuestros errores.", "Det räcker inte att säga sanningen; det är också viktigt att vi förstår konsekvenserna och lär oss av våra misstag.", ["es","digamos","comprendamos","aprendamos","sea","decimos","comprendemos","aprendemos"], ["es","digamos","comprendamos","aprendamos"]],
-      ["A pesar de que ___ lloviendo cuando ___ del hotel, ___ caminar hasta el museo porque ___ una exposición muy interesante.", "Trots att det regnade när vi lämnade hotellet bestämde vi oss för att gå till museet eftersom det fanns en mycket intressant utställning.", ["estaba","salimos","decidimos","había","estuvo","salíamos","decidíamos","hubo"], ["estaba","salimos","decidimos","había"]],
-      ["Mi jefe quiere que ___ el proyecto hoy, aunque todavía ___ varios detalles que ___ revisar antes de que el cliente ___ la propuesta.", "Min chef vill att vi avslutar projektet i dag, även om det fortfarande finns flera detaljer som måste granskas innan kunden får se förslaget.", ["terminemos","quedan","debemos","vea","terminamos","quedamos","debemos","ve"], ["terminemos","quedan","debemos","vea"]],
-      ["Si ___ la oportunidad de vivir en otro país, ___ el idioma local, ___ nuevas amistades y ___ todo lo posible sobre su cultura.", "Om jag fick möjlighet att bo i ett annat land skulle jag lära mig det lokala språket, få nya vänner och upptäcka så mycket som möjligt om kulturen.", ["tuviera","aprendería","haría","descubriría","tengo","aprendo","hago","descubro"], ["tuviera","aprendería","haría","descubriría"]],
-      ["Antes de que los invitados ___, ___ la mesa, ___ las bebidas en la nevera y ___ la música.", "Innan gästerna kommer dukar vi bordet, ställer dryckerna i kylskåpet och sätter på musiken.", ["lleguen","pondremos","dejaremos","encenderemos","llegan","ponemos","dejamos","encendemos"], ["lleguen","pondremos","dejaremos","encenderemos"]],
-      ["Aunque al principio no ___ acostumbrado a trabajar desde casa, ahora ___ organizarme mejor, ___ descansos y ___ más tiempo con mi familia.", "Även om jag i början inte var van vid att arbeta hemifrån kan jag nu organisera mig bättre, ta pauser och tillbringa mer tid med min familj.", ["estaba","sé","tomar","pasar","estoy","sabe","tomo","paso"], ["estaba","sé","tomar","pasar"]]
+      ["Aunque ___ mucho trabajo esta semana, espero ___ el informe antes del viernes y ___ a mis compañeros.", "Även om jag har mycket arbete den här veckan hoppas jag bli klar med rapporten före fredag och skicka den till mina kollegor.", ["tengo","terminar","enviar","tenga","termino"], ["tengo","terminar","enviar"]],
+      ["Si ___ con más tiempo, ___ el tren, ___ nuestras maletas y no ___ que correr.", "Om vi hade gått hemifrån tidigare skulle vi ha hunnit med tåget, packat våra väskor och sluppit springa.", ["hubiéramos salido","habríamos tomado","preparado","habríamos tenido"], ["hubiéramos salido","habríamos tomado","preparado","habríamos tenido"]]
     ]
   };
 
+  // Samtalen är en egen övningstyp: varje rad visar vem som talar.
+  // Luckorna kan finnas hos olika personer i samma dialog.
+  const CONVERSATIONS = [
+    { sv: "Två vänner bestämmer vad de ska göra efter skolan.", lines: [["Ana","Hola, Luis. ¿Qué ___ hacer esta tarde?"],["Luis","Podemos ___ al parque."],["Ana","¡Buena idea! ¿A qué hora ___?"],["Luis","A las cinco."]], answers:["quieres","ir","quedamos"] },
+    { sv: "En kund beställer på ett café.", lines: [["Camarero","Buenos días. ¿Qué ___ tomar?"],["Cliente","Quiero un café y una tostada, por ___."],["Camarero","¿Algo más?"],["Cliente","No, gracias. ¿Cuánto ___?" ]], answers:["desea","favor","cuesta"] },
+    { sv: "Två personer frågar efter vägen till stationen.", lines: [["Marta","Perdone, ¿dónde está la ___?"],["Señor","Siga todo recto y gire a la ___."],["Marta","¿Está muy ___?"],["Señor","No, está a cinco minutos."]], answers:["estación","derecha","lejos"] },
+    { sv: "En familj planerar helgens utflykt.", lines: [["Padre","¿Adónde ___ ir el sábado?"],["Madre","Me gustaría ___ a la playa."],["Hija","¡Yo también! ¿Podemos llevar la ___?"],["Padre","Claro, si hace buen tiempo."]], answers:["queréis","ir","comida"] },
+    { sv: "En elev pratar med sin lärare.", lines: [["Alumno","Profesora, no ___ esta pregunta."],["Profesora","Vamos a ___ el ejercicio juntos."],["Alumno","¿Puede repetir la ___?"],["Profesora","Por supuesto."]], answers:["entiendo","hacer","explicación"] },
+    { sv: "Vänner pratar om en resa.", lines: [["Sofía","¿Has ___ los billetes?"],["Pablo","Sí, los compré ___ internet."],["Sofía","¿A qué hora ___ el tren?"],["Pablo","Sale a las ocho y media."]], answers:["comprado","por","sale"] },
+    { sv: "En gäst checkar in på ett hotell.", lines: [["Recepcionista","Buenas tardes. ¿Tiene una ___?"],["Huésped","Sí, está a nombre de García."],["Recepcionista","¿Me puede ___ el pasaporte?"],["Huésped","Claro. Aquí lo tiene."]], answers:["reserva","mostrar"] },
+    { sv: "Två kollegor pratar om ett möte.", lines: [["Elena","¿A qué hora empieza la ___?"],["Diego","A las diez, en la sala ___."],["Elena","Perfecto. ¿Llevas los ___?"],["Diego","Sí, están preparados."]], answers:["reunión","principal","documentos"] },
+    { sv: "Några vänner väljer mat till middag.", lines: [["Clara","¿Qué os apetece ___?"],["Mario","Podemos preparar una ___."],["Lucía","Yo puedo comprar las ___."],["Clara","¡Perfecto! Entonces cocinamos juntos."]], answers:["comer","ensalada","verduras"] },
+    { sv: "Tre personer planerar en födelsedagsfest.", lines: [["Nuria","¿Cuándo es el ___ de Pablo?"],["Raúl","El sábado por la ___."],["Nuria","Tenemos que comprar un ___."],["Eva","Yo preparo la música."]], answers:["cumpleaños","noche","regalo"] }
+  ];
 
-  // Återanvänd webbplatsens gemensamma meningsbank och ordlista.
-  // De tidigare handskrivna frågorna finns kvar som reserv om en mening
-  // inte innehåller tillräckligt många ord som kan hämtas ur ordlistan.
+  const normalize = value => String(value || "").toLocaleLowerCase("es").normalize("NFC");
+  const clean = value => normalize(value).trim().replace(/[.!?¿¡,;:]/g, "");
+  const shuffle = list => {
+    const copy = [...list];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  };
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+
   function buildSharedBank() {
-    const sharedSentences = window.HolaSentenceBank;
-    const sharedWords = window.HolaWordBank;
-    if (!sharedSentences || !sharedWords) return LEGACY_BANK;
-
-    const requiredBlanks = { beginner: 1, easy: 1, medium: 2, advanced: 4 };
+    const sentenceBank = window.HolaSentenceBank;
+    const wordBank = window.HolaWordBank;
     const result = {};
+    if (!sentenceBank || !wordBank || typeof wordBank.getWords !== "function") return LEGACY_BANK;
 
-    const normalizeWord = value => value.toLocaleLowerCase("es").normalize("NFC");
-    const wordEntries = sharedWords.getWords();
-    const bySpanish = new Map(
-      wordEntries.map(entry => [normalizeWord(entry.spanish.trim()), entry])
-    );
+    const words = wordBank.getWords();
+    const bySpanish = new Map();
+    words.forEach(entry => {
+      const key = normalize(entry.spanish.trim());
+      if (key && !bySpanish.has(key)) bySpanish.set(key, entry);
+    });
 
-    Object.keys(requiredBlanks).forEach(level => {
-      const sentenceGroup = sharedSentences[level];
-      const sentences = sentenceGroup && sentenceGroup.sentences ? sentenceGroup.sentences : [];
-      const needed = requiredBlanks[level];
+    ["beginner","easy","medium","advanced"].forEach(level => {
+      const group = sentenceBank[level];
+      const sentences = group && Array.isArray(group.sentences) ? group.sentences : [];
       const generated = [];
-
       sentences.forEach(item => {
+        if (!item || !item.es) return;
         const matches = [];
         const regex = /[\p{L}áéíóúüñÁÉÍÓÚÜÑ]+/gu;
         let match;
         while ((match = regex.exec(item.es)) !== null) {
-          const entry = bySpanish.get(normalizeWord(match[0]));
-          if (entry && !matches.some(candidate => candidate.answerIndex === match.index)) {
-            matches.push({
-              start: match.index,
-              end: match.index + match[0].length,
-              answer: match[0],
-              entry
-            });
+          const entry = bySpanish.get(normalize(match[0]));
+          if (entry && !matches.some(candidate => candidate.start === match.index)) {
+            matches.push({start:match.index,end:match.index+match[0].length,answer:match[0],entry});
           }
         }
-        if (matches.length < needed) return;
-
-        // Välj ord utspridda över meningen så att luckorna testar olika delar.
+        const min = LEVELS[level].blanks[0];
+        if (matches.length < min) return;
+        const count = Math.min(LEVELS[level].blanks[1] || min, matches.length);
+        const wanted = level === "medium" ? Math.min(count, Math.random() < .5 ? 2 : 3)
+          : level === "advanced" ? Math.min(count, 4 + Math.floor(Math.random()*3)) : min;
         const selected = [];
-        for (let i = 0; i < needed; i++) {
-          const target = Math.round((i + 1) * (matches.length / (needed + 1)) - 1);
-          const candidate = matches[Math.max(0, Math.min(matches.length - 1, target))];
+        for (let i=0;i<wanted;i++) {
+          const target = Math.round((i+1)*(matches.length/(wanted+1))-1);
+          const candidate = matches[Math.max(0,Math.min(matches.length-1,target))];
           if (candidate && !selected.includes(candidate)) selected.push(candidate);
         }
-        for (const candidate of matches) {
-          if (selected.length >= needed) break;
+        for (const candidate of shuffle(matches)) {
+          if (selected.length >= wanted) break;
           if (!selected.includes(candidate)) selected.push(candidate);
         }
-        if (selected.length !== needed) return;
-        selected.sort((a, b) => a.start - b.start);
-
+        if (selected.length !== wanted) return;
+        selected.sort((a,b)=>a.start-b.start);
         let sentence = item.es;
-        selected.slice().reverse().forEach(candidate => {
-          sentence = sentence.slice(0, candidate.start) + "___" + sentence.slice(candidate.end);
+        [...selected].reverse().forEach(candidate => {
+          sentence = sentence.slice(0,candidate.start) + "___" + sentence.slice(candidate.end);
         });
-
-        const answers = selected.map(candidate => candidate.answer);
+        const answers = selected.map(candidate=>candidate.answer);
         const options = [...answers];
         selected.forEach(candidate => {
-          const alternatives = sharedWords.getWords({
-            partOfSpeech: candidate.entry.partOfSpeech
-          }).filter(entry =>
-            normalizeWord(entry.spanish.trim()) !== normalizeWord(candidate.answer) &&
-            !options.some(option => normalizeWord(option) === normalizeWord(entry.spanish))
+          const sameClass = words.filter(entry =>
+            entry.partOfSpeech === candidate.entry.partOfSpeech &&
+            normalize(entry.spanish) !== normalize(candidate.answer) &&
+            !options.some(option=>normalize(option)===normalize(entry.spanish))
           );
-          for (const entry of alternatives.sort(() => Math.random() - 0.5).slice(0, 3)) {
-            options.push(entry.spanish);
-          }
+          const sameLevel = sameClass.filter(entry=>!entry.level || !candidate.entry.level || entry.level===candidate.entry.level);
+          const pool = sameLevel.length >= 3 ? sameLevel : sameClass;
+          shuffle(pool).slice(0,3).forEach(entry=>options.push(entry.spanish));
         });
-
-        generated.push([sentence, item.sv, options, answers]);
+        generated.push({sentence,swedish:item.sv || "",options:[...new Set(options)],answers});
       });
-
-      // Behåll de handskrivna frågorna som reserv och fyll upp till minst 10.
-      const legacy = LEGACY_BANK[level] || [];
-      const combined = [...generated, ...legacy];
-      result[level] = combined.slice(0, Math.max(10, generated.length));
+      const legacy = (LEGACY_BANK[level] || []).map(row=>({sentence:row[0],swedish:row[1],options:row[2],answers:row[3]}));
+      const seen = new Set();
+      result[level] = shuffle([...generated,...legacy]).filter(item=>{
+        const key=item.sentence;
+        if(seen.has(key)) return false;
+        seen.add(key); return true;
+      });
     });
-
     return result;
   }
 
   const BANK = buildSharedBank();
+  const DIALOGUE_BANK = CONVERSATIONS.map((dialogue,index) => {
+    const answers = [...dialogue.answers];
+    let blankIndex = 0;
+    const lines = dialogue.lines.map(([speaker,text]) => ({
+      speaker,
+      text:text.replace(/___/g,()=>`{{${blankIndex++}}}`)
+    }));
+    const distractors = shuffle(CONVERSATIONS.flatMap(item=>item.answers))
+      .filter((word,i,list)=>list.findIndex(other=>normalize(other)===normalize(word))===i && !answers.some(answer=>normalize(answer)===normalize(word)))
+      .slice(0,4);
+    const options = shuffle([...answers, ...distractors]);
+    return {id:`dialogue-${index}`,swedish:dialogue.sv,lines,answers,options};
+  });
 
   const style = document.createElement("style");
   style.textContent = `
@@ -151,7 +158,7 @@
     .complete-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-weight:750;font-size:.92rem}
     .complete-progress{height:8px;background:#eeeade;border-radius:99px;overflow:hidden;margin:13px 0 22px}
     .complete-progress span{display:block;height:100%;width:0;background:var(--coral);transition:width .2s}
-    .complete-levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:18px 0}
+    .complete-levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:18px 0}
     .complete-level{padding:10px 8px;border:1px solid #e9e3d8;border-radius:12px;background:#fffefa;color:var(--ink);font:inherit;font-weight:750;cursor:pointer}
     .complete-level[aria-pressed=true]{border-color:var(--green);background:#e8f0e3;color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
     .complete-translation{padding:8px 12px;border-radius:10px;background:#f4ead5;color:var(--muted);margin:12px 0 7px;font-size:.86rem;line-height:1.45}
@@ -173,7 +180,11 @@
     .complete-feedback[data-tone=success]{color:var(--green)}
     .complete-feedback[data-tone=error]{color:#a44735}
     .complete-help{font-size:.9rem;color:var(--muted);margin:8px 0}
-    @media(max-width:720px){.complete-levels{grid-template-columns:1fr 1fr}.complete-game{padding:19px}}
+    .complete-dialogue{display:grid;gap:10px;margin:14px 0 20px}
+    .complete-dialogue-line{padding:10px 14px;border-radius:12px;background:#f5f2e9;line-height:1.7}
+    .complete-dialogue-speaker{font-weight:800;color:var(--green);margin-right:8px}
+    @media(max-width:850px){.complete-levels{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:560px){.complete-levels{grid-template-columns:1fr 1fr}.complete-game{padding:19px}}
   `;
   document.head.append(style);
 
@@ -190,7 +201,7 @@
   panel.id = "complete-panel";
   panel.hidden = true;
   panel.innerHTML = `
-    <div class="section-head"><h2>Completa la frase</h2><p>Fyll i rätt ord i den spanska meningen.</p></div>
+    <div class="section-head"><h2>Completa la frase</h2><p>Fyll i rätt ord i meningen eller dialogen.</p></div>
     <div class="complete-game">
       <div class="complete-meta"><span id="complete-count">Redo att börja</span><span id="complete-score">Poäng: 0</span></div>
       <div class="complete-progress" aria-hidden="true"><span id="complete-progress-bar"></span></div>
@@ -199,16 +210,18 @@
         <button class="complete-level" data-level="easy" aria-pressed="false">Lätt</button>
         <button class="complete-level" data-level="medium" aria-pressed="false">Medel</button>
         <button class="complete-level" data-level="advanced" aria-pressed="false">Avancerad</button>
+        <button class="complete-level" data-level="conversation" aria-pressed="false">Konversation</button>
       </div>
       <p class="complete-help" id="complete-level-note">${LEVELS.beginner.note}</p>
       <div class="complete-translation" id="complete-translation">Svensk översättning visas här som stöd.</div>
+      <div id="complete-dialogue" class="complete-dialogue" hidden></div>
       <p class="complete-sentence" id="complete-sentence"></p>
       <div class="complete-words" id="complete-words" aria-label="Ord att välja mellan"></div>
       <div class="complete-inputs" id="complete-inputs"></div>
       <p class="complete-help">Du kan dra ett ord till en lucka eller skriva ordet i fältet under.</p>
       <div class="complete-actions">
         <button class="button" id="complete-check" type="button">Kontrollera svar</button>
-        <button class="button" id="complete-next" type="button" hidden>Nästa mening</button>
+        <button class="button" id="complete-next" type="button" hidden>Nästa</button>
         <button class="button" id="complete-restart" type="button">Börja om</button>
       </div>
       <p class="complete-feedback" id="complete-feedback" aria-live="polite"></p>
@@ -220,107 +233,129 @@
   panels.append(panel);
 
   const $ = id => panel.querySelector("#" + id);
-  const state = { level:"beginner", deck:[], index:0, score:0, answers:[], locked:false, started:false };
-  const shuffle = list => [...list].sort(() => Math.random() - .5);
-  const clean = value => value.trim().toLocaleLowerCase("es").normalize("NFC").replace(/[.!?¿¡,;:]/g,"");
-  const escapeHtml = value => value.replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const state = {level:"beginner",deck:[],index:0,score:0,locked:false,started:false};
+  const getCurrent = () => state.deck[state.index];
 
   function closeOtherPanels() {
-    document.querySelectorAll(".game-launcher").forEach(button => button.setAttribute("aria-expanded","false"));
-    document.querySelectorAll(".game-panel").forEach(item => item.hidden = true);
+    document.querySelectorAll(".game-launcher").forEach(button=>button.setAttribute("aria-expanded","false"));
+    document.querySelectorAll(".game-panel").forEach(item=>item.hidden=true);
   }
-  launcher.querySelector("button").addEventListener("click", () => {
-    const opening = panel.hidden;
-    closeOtherPanels();
-    if (opening) {
-      panel.hidden = false;
-      launcher.querySelector("button").setAttribute("aria-expanded","true");
-      if (!state.started) startRound();
-      panel.scrollIntoView({behavior:"smooth",block:"start"});
-    }
+  launcher.querySelector("button").addEventListener("click",()=>{
+    const opening=panel.hidden; closeOtherPanels();
+    if(opening){panel.hidden=false;launcher.querySelector("button").setAttribute("aria-expanded","true");if(!state.started)startRound();panel.scrollIntoView({behavior:"smooth",block:"start"});}
   });
 
   function makeDeck() {
-    const source = BANK[state.level];
-    state.deck = shuffle(source).slice(0,10).map(row => ({sentence:row[0], swedish:row[1], options:row[2], answers:row[3]}));
+    const source=state.level==="conversation"?DIALOGUE_BANK:(BANK[state.level]||[]);
+    const key=`hola-completa-recent-${state.level}`;
+    let recent=[];
+    try{recent=JSON.parse(sessionStorage.getItem(key)||"[]");}catch(_){}
+    let available=source.filter(item=>!recent.includes(item.id||item.sentence));
+    if(available.length<Math.min(10,source.length/2))available=source;
+    state.deck=shuffle(available).slice(0,10);
+    const used=state.deck.map(item=>item.id||item.sentence);
+    try{sessionStorage.setItem(key,JSON.stringify([...recent,...used].slice(-Math.max(10,Math.floor(source.length*.35)))));}catch(_){}
   }
-  function startRound() {
-    state.index=0; state.score=0; state.answers=[]; state.locked=false; state.started=true;
-    makeDeck(); render();
+  function startRound(){state.index=0;state.score=0;state.locked=false;state.started=true;makeDeck();render();}
+
+  function makeSlot(index) {
+    const slot=document.createElement("span");slot.className="complete-slot";slot.dataset.slot=String(index);
+    slot.textContent=`Lucka ${index+1}`;slot.setAttribute("aria-label",`Lucka ${index+1}`);
+    slot.addEventListener("dragover",event=>{event.preventDefault();slot.classList.add("over");});
+    slot.addEventListener("dragleave",()=>slot.classList.remove("over"));
+    slot.addEventListener("drop",event=>{event.preventDefault();slot.classList.remove("over");const word=event.dataTransfer.getData("text/plain");if(word&&!state.locked)setInput(index,word);});
+    return slot;
   }
-  function render() {
-    const item = state.deck[state.index];
-    if (!item) return summary();
-    panel.querySelector(".complete-game").dataset.level = state.level;
-    $("complete-count").textContent = `${LEVELS[state.level].label} · Mening ${state.index+1} av ${state.deck.length}`;
-    $("complete-score").textContent = `Poäng: ${state.score}`;
-    $("complete-progress-bar").style.width = `${state.index/state.deck.length*100}%`;
-    $("complete-translation").textContent = item.swedish;
-    $("complete-translation").hidden = !["beginner", "easy"].includes(state.level);
-    $("complete-level-note").textContent = LEVELS[state.level].note;
-    $("complete-feedback").textContent = "";
-    $("complete-feedback").dataset.tone = "";
-    $("complete-check").hidden = false; $("complete-next").hidden = true;
-    const tokens = item.sentence.split(/(___)/g);
-    let blank=0;
-    $("complete-sentence").replaceChildren(...tokens.map(token => {
-      if (token !== "___") return document.createTextNode(token);
-      const slot=document.createElement("span");
-      slot.className="complete-slot"; slot.dataset.slot=String(blank);
-      slot.textContent=`Lucka ${++blank}`;
-      slot.setAttribute("aria-label",`Lucka ${blank}`);
-      slot.addEventListener("dragover",event=>{event.preventDefault();slot.classList.add("over");});
-      slot.addEventListener("dragleave",()=>slot.classList.remove("over"));
-      slot.addEventListener("drop",event=>{event.preventDefault();slot.classList.remove("over");const word=event.dataTransfer.getData("text/plain");if(word&&!state.locked){$("complete-input-"+slot.dataset.slot).value=word;slot.textContent=word;slot.classList.add("filled");}});
-      return slot;
-    }));
-    const choices = shuffle([...item.options]);
+  function setInput(index,value) {
+    const input=$(`complete-input-${index}`);if(!input||state.locked)return;
+    input.value=value;
+    const slot=panel.querySelector(`[data-slot="${index}"]`);
+    if(slot){slot.textContent=value||`Lucka ${index+1}`;slot.classList.toggle("filled",!!value);}
+  }
+  function renderChoices(item) {
+    const choices=shuffle(item.options||item.answers);
     $("complete-words").replaceChildren(...choices.map(word=>{
       const button=document.createElement("button");button.type="button";button.className="complete-word";button.draggable=true;button.textContent=word;
       button.addEventListener("dragstart",event=>event.dataTransfer.setData("text/plain",word));
-      button.addEventListener("click",()=>{
-        if(state.locked)return;
-        const empty=[...panel.querySelectorAll(".complete-slot")].find(slot=>!$("complete-input-"+slot.dataset.slot).value);
-        if(empty){$("complete-input-"+empty.dataset.slot).value=word;empty.textContent=word;empty.classList.add("filled");}
-      });
+      button.addEventListener("click",()=>{if(state.locked)return;const empty=item.answers.findIndex((_,i)=>!$(`complete-input-${i}`).value);if(empty>=0)setInput(empty,word);});
       return button;
     }));
     $("complete-inputs").replaceChildren(...item.answers.map((answer,index)=>{
       const input=document.createElement("input");input.className="complete-input";input.id=`complete-input-${index}`;input.type="text";input.autocomplete="off";input.spellcheck=false;input.placeholder=`Skriv ord ${index+1} här`;input.setAttribute("aria-label",`Skriv ord ${index+1}`);
-      input.addEventListener("input",()=>{const slot=panel.querySelector(`[data-slot="${index}"]`);slot.textContent=input.value||`Lucka ${index+1}`;slot.classList.toggle("filled",!!input.value);});
+      input.addEventListener("input",()=>{const slot=panel.querySelector(`[data-slot="${index}"]`);if(slot){slot.textContent=input.value||`Lucka ${index+1}`;slot.classList.toggle("filled",!!input.value);}});
       input.addEventListener("keydown",event=>{if(event.key==="Enter")checkAnswer();});
       return input;
     }));
   }
+  function render() {
+    const item=getCurrent();if(!item)return summary();
+    panel.querySelector(".complete-game").dataset.level=state.level;
+    $("complete-count").textContent=`${LEVELS[state.level].label} · ${state.level==="conversation"?"Dialog": "Mening"} ${state.index+1} av ${state.deck.length}`;
+    $("complete-score").textContent=`Poäng: ${state.score}`;
+    $("complete-progress-bar").style.width=`${state.index/state.deck.length*100}%`;
+    $("complete-translation").textContent=item.swedish||"";
+    $("complete-translation").hidden=!(state.level==="beginner"||state.level==="easy"||state.level==="conversation");
+    $("complete-level-note").textContent=LEVELS[state.level].note;
+    $("complete-feedback").textContent="";$("complete-feedback").dataset.tone="";
+    $("complete-check").hidden=false;$("complete-next").hidden=true;
+    const dialogue=state.level==="conversation";
+    $("complete-dialogue").hidden=!dialogue;
+    $("complete-sentence").hidden=dialogue;
+    if(dialogue){
+      let slotIndex=0;
+      $("complete-dialogue").replaceChildren(...item.lines.map(line=>{
+        const row=document.createElement("div");row.className="complete-dialogue-line";
+        const speaker=document.createElement("span");speaker.className="complete-dialogue-speaker";speaker.textContent=`${line.speaker}:`;
+        row.append(speaker);
+        const parts=line.text.split(/(\{\{\d+\}\})/g);
+        parts.forEach(part=>{
+          const match=part.match(/^\{\{(\d+)\}\}$/);
+          if(match)row.append(makeSlot(Number(match[1])));
+          else row.append(document.createTextNode(part));
+        });
+        return row;
+      }));
+    } else {
+      const tokens=item.sentence.split(/(___)/g);let blank=0;
+      $("complete-sentence").replaceChildren(...tokens.map(token=>token!=="___"?document.createTextNode(token):makeSlot(blank++)));
+    }
+    renderChoices(item);
+  }
   function checkAnswer() {
     if(state.locked)return;
-    const item=state.deck[state.index];
-    const entered=item.answers.map((_,i)=>$("complete-input-"+i).value);
-    if(entered.some(value=>!value.trim())){$("complete-feedback").textContent="Fyll i alla luckor innan du kontrollerar."; $("complete-feedback").dataset.tone="error";return;}
+    const item=getCurrent();
+    const entered=item.answers.map((_,i)=>$(`complete-input-${i}`).value);
+    if(entered.some(value=>!value.trim())){$("complete-feedback").textContent="Fyll i alla luckor innan du kontrollerar.";$("complete-feedback").dataset.tone="error";return;}
     state.locked=true;
-    const correct=entered.every((value,i)=>clean(value)===clean(item.answers[i]));
+    const results=entered.map((value,i)=>clean(value)===clean(item.answers[i]));
+    const correct=results.every(Boolean);
+    results.forEach((ok,index)=>{
+      const slot=panel.querySelector(`[data-slot="${index}"]`);
+      if(slot){slot.style.borderColor=ok?"var(--green)":"#a44735";slot.title=ok?"Rätt svar":"Rätt svar: "+item.answers[index];if(!ok)slot.textContent=item.answers[index];}
+      $(`complete-input-${index}`).disabled=true;
+    });
     if(correct){state.score++;$("complete-feedback").textContent="Helt rätt! ¡Muy bien!";$("complete-feedback").dataset.tone="success";}
-    else{$("complete-feedback").textContent=`Inte riktigt. Rätt svar: ${item.answers.join(" · ")}.`;$("complete-feedback").dataset.tone="error";}
+    else{
+      const corrections=item.answers.map((answer,i)=>results[i]?null:`Lucka ${i+1}: ${answer}`).filter(Boolean);
+      $("complete-feedback").textContent=`Inte riktigt. ${results.filter(Boolean).length} av ${results.length} rätt. Rätt svar: ${corrections.join(" · ")}.`;
+      $("complete-feedback").dataset.tone="error";
+    }
     $("complete-score").textContent=`Poäng: ${state.score}`;
     $("complete-check").hidden=true;$("complete-next").hidden=false;
-    $("complete-next").textContent=state.index===state.deck.length-1?"Visa resultat":"Nästa mening";
+    $("complete-next").textContent=state.index===state.deck.length-1?"Visa resultat":"Nästa";
   }
   function summary() {
-    $("complete-count").textContent="Rundan klar!";
-    $("complete-progress-bar").style.width="100%";
+    $("complete-count").textContent="Rundan klar!";$("complete-progress-bar").style.width="100%";
     $("complete-translation").textContent="Bra jobbat – du har gått igenom hela rundan.";
+    $("complete-dialogue").hidden=true;$("complete-sentence").hidden=false;
     $("complete-sentence").textContent=`Du fick ${state.score} av ${state.deck.length} rätt.`;
-    $("complete-words").replaceChildren();
-    $("complete-inputs").replaceChildren();
-    $("complete-feedback").textContent=state.score===10?"¡Excelente! Alla rätt!":"Träna gärna igen och försök slå ditt resultat.";
+    $("complete-words").replaceChildren();$("complete-inputs").replaceChildren();
+    $("complete-feedback").textContent=state.score===state.deck.length?"¡Excelente! Alla rätt!":"Träna gärna igen och försök slå ditt resultat.";
     $("complete-feedback").dataset.tone="success";
     $("complete-check").hidden=true;$("complete-next").hidden=false;$("complete-next").textContent="Spela igen";
   }
   $("complete-check").addEventListener("click",checkAnswer);
-  $("complete-next").addEventListener("click",()=>{
-    if(state.index>=state.deck.length){startRound();return;}
-    state.index++;state.locked=false;render();
-  });
+  $("complete-next").addEventListener("click",()=>{if(state.index>=state.deck.length){startRound();return;}state.index++;state.locked=false;render();});
   $("complete-restart").addEventListener("click",startRound);
   panel.querySelectorAll(".complete-level").forEach(button=>button.addEventListener("click",()=>{
     state.level=button.dataset.level;
