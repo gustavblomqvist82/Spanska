@@ -196,6 +196,13 @@
     .complete-feedback[data-tone=success]{color:var(--green)}
     .complete-feedback[data-tone=error]{color:#a44735}
     .complete-help{font-size:.9rem;color:var(--muted);margin:8px 0}
+    .complete-learning{margin:16px 0 4px;padding:16px 18px;border:1px solid #dce6d5;border-radius:14px;background:#f2f6ee;color:var(--ink)}
+    .complete-learning h3{margin:0 0 10px;font-size:1.05rem;color:var(--green)}
+    .complete-learning-item{padding:10px 0;border-top:1px solid #dce6d5}
+    .complete-learning-item:first-child{border-top:0}
+    .complete-learning-item strong{display:block;margin-bottom:4px}
+    .complete-learning-item p{margin:4px 0;line-height:1.5}
+    .complete-learning-label{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;font-weight:800;color:var(--muted)}
     .complete-dialogue{display:grid;gap:10px;margin:14px 0 20px}
     .complete-dialogue-line{padding:12px 14px;border-radius:12px;background:#f5f2e9;line-height:1.8;border:1px solid #e8e2d7}
     .complete-dialogue-line:nth-child(even){margin-left:clamp(0px,5vw,42px);background:#eef3e9}
@@ -236,13 +243,14 @@
       <p class="complete-sentence" id="complete-sentence"></p>
       <div class="complete-words" id="complete-words" aria-label="Ord att välja mellan"></div>
       <div class="complete-inputs" id="complete-inputs"></div>
-      <p class="complete-help">Du kan dra ett ord till en lucka eller skriva ordet i fältet under.</p>
+      <p class="complete-help">Du kan dra ett ord till en lucka eller skriva ordet i fältet under. Vid fel får du svensk ordhjälp, grammatiktips och ett exempel.</p>
       <div class="complete-actions">
         <button class="button" id="complete-check" type="button">Kontrollera svar</button>
         <button class="button" id="complete-next" type="button" hidden>Nästa</button>
         <button class="button" id="complete-restart" type="button">Börja om</button>
       </div>
       <p class="complete-feedback" id="complete-feedback" aria-live="polite"></p>
+      <section class="complete-learning" id="complete-learning" aria-live="polite" hidden><h3>📘 Lär dig mer</h3><div id="complete-learning-content"></div></section>
     </div>`;
   const chooser = document.querySelector("#spelval");
   const panels = document.querySelector(".game-panels");
@@ -309,12 +317,13 @@
     const item=getCurrent();if(!item)return summary();
     panel.querySelector(".complete-game").dataset.level=state.level;
     $("complete-count").textContent=`${LEVELS[state.level].label} · ${state.level==="conversation"?"Dialog": "Mening"} ${state.index+1} av ${state.deck.length}`;
+    renderLearning(item, results);
     $("complete-score").textContent=`Poäng: ${state.score}`;
     $("complete-progress-bar").style.width=`${state.index/state.deck.length*100}%`;
     $("complete-translation").textContent=item.swedish||"";
     $("complete-translation").hidden=!(state.level==="beginner"||state.level==="easy"||state.level==="conversation");
     $("complete-level-note").textContent=LEVELS[state.level].note;
-    $("complete-feedback").textContent="";$("complete-feedback").dataset.tone="";
+    $("complete-feedback").textContent="";$("complete-feedback").dataset.tone="";$("complete-learning").hidden=true;$("complete-learning-content").replaceChildren();
     $("complete-check").hidden=false;$("complete-next").hidden=true;
     const dialogue=state.level==="conversation";
     $("complete-dialogue").hidden=!dialogue;
@@ -339,6 +348,65 @@
     }
     renderChoices(item);
   }
+  function findWordEntry(word) {
+    try {
+      const bank = window.HolaWordBank;
+      if (!bank || typeof bank.getWords !== "function") return null;
+      return bank.getWords().find(entry => normalize(entry.spanish || "") === normalize(word)) || null;
+    } catch (_) { return null; }
+  }
+  function wordMeaning(entry, word) {
+    if (!entry) return "En svensk ordöversättning finns inte i ordlistan för just det här ordet.";
+    return entry.swedish || entry.svenska || entry.translation || entry.meaningSv || entry.meaning || "Betydelsen framgår av meningen och sammanhanget.";
+  }
+  function grammarNote(word, entry, item) {
+    const pos = String(entry && (entry.partOfSpeech || entry.type || entry.wordClass) || "").toLowerCase();
+    if (/verb/.test(pos) || /(?:ar|er|ir|ó|ió|aron|ieron|aba|ía|amos|emos|imos)$/.test(word.toLowerCase())) {
+      return "Det här är ett verb. Verbformen behöver passa ihop med personen (jag, du, han/hon, vi) och med tiden i meningen. Titta särskilt på vem som utför handlingen.";
+    }
+    if (/adjective|adjektiv/.test(pos) || /[oa]s?$/.test(word.toLowerCase())) {
+      return "Adjektiv beskriver ett substantiv och anpassas ofta efter dess genus och antal: maskulinum/femininum och singular/plural. Kontrollera vilket ord adjektivet beskriver.";
+    }
+    if (/preposition/.test(pos)) {
+      return "Prepositioner visar till exempel riktning, plats eller samband. På spanska används olika småord beroende på uttrycket – lär dig gärna hela frasen tillsammans.";
+    }
+    if (/noun|substantiv/.test(pos)) {
+      return "Det här är ett substantiv. Kontrollera om sammanhanget kräver singular eller plural och om artikeln framför ordet passar (el/la/los/las).";
+    }
+    return "Läs orden före och efter luckan. De visar vilken ordklass och form som passar bäst i sammanhanget.";
+  }
+  function exampleFor(word, entry) {
+    return `Exempel: «La palabra “${word}” es importante.» – Ordet ”${word}” är viktigt.`;
+  }
+  function renderLearning(item, results) {
+    const box = $("complete-learning");
+    const content = $("complete-learning-content");
+    const cards = item.answers.map((answer, index) => {
+      if (results[index]) return null;
+      const entry = findWordEntry(answer);
+      const wrapper = document.createElement("div");
+      wrapper.className = "complete-learning-item";
+      const title = document.createElement("strong");
+      title.textContent = `Lucka ${index + 1}: ${answer} – ${wordMeaning(entry, answer)}`;
+      const grammarLabel = document.createElement("span"); grammarLabel.className = "complete-learning-label"; grammarLabel.textContent = "Grammatik och sammanhang";
+      const grammar = document.createElement("p"); grammar.textContent = grammarNote(answer, entry, item);
+      const exampleLabel = document.createElement("span"); exampleLabel.className = "complete-learning-label"; exampleLabel.textContent = "Exempel";
+      const example = document.createElement("p"); example.textContent = exampleFor(answer, entry);
+      wrapper.append(title, grammarLabel, grammar, exampleLabel, example);
+      if (state.level === "conversation") {
+        const dialogueTip = document.createElement("p");
+        dialogueTip.textContent = "I en dialog hjälper repliken före och efter luckan dig att förstå situationen och vilken ton som passar.";
+        wrapper.append(dialogueTip);
+      }
+      return wrapper;
+    }).filter(Boolean);
+    content.replaceChildren(...cards);
+    if (!cards.length) {
+      const note = document.createElement("p"); note.textContent = "Alla svar var rätt! Läs gärna igenom orden och använd dem i egna meningar."; content.replaceChildren(note);
+    }
+    box.hidden = false;
+  }
+
   function checkAnswer() {
     if(state.locked)return;
     const item=getCurrent();
@@ -365,7 +433,7 @@
   function summary() {
     $("complete-count").textContent="Rundan klar!";$("complete-progress-bar").style.width="100%";
     $("complete-translation").textContent="Bra jobbat – du har gått igenom hela rundan.";
-    $("complete-dialogue").hidden=true;$("complete-sentence").hidden=false;
+    $("complete-dialogue").hidden=true;$("complete-sentence").hidden=false;$("complete-learning").hidden=true;
     $("complete-sentence").textContent=`Du fick ${state.score} av ${state.deck.length} rätt.`;
     $("complete-words").replaceChildren();$("complete-inputs").replaceChildren();
     $("complete-feedback").textContent=state.score===state.deck.length?"¡Excelente! Alla rätt!":"Träna gärna igen och försök slå ditt resultat.";
