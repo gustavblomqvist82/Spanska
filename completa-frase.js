@@ -416,7 +416,7 @@
     state.locked=true;
     const results=entered.map((value,i)=>clean(value)===clean(item.answers[i]));
     renderLearning(item, results);
-    const spanish=state.level==="conversation" ? item.lines.map(line=>line.speaker+": "+line.text.replace(/\\{\\{\\d+\\}\\}/g,"___")).join(" / ") : item.sentence;
+    const spanish=state.level==="conversation" ? item.lines.map(line=>line.speaker+": "+line.text.replace(/\{\{\d+\}\}/g,"___")).join(" / ") : item.sentence;
     await state.startPromise;
     await saveProgress({action:"answer",attemptId:crypto.randomUUID(),sessionId:state.sessionId,level:state.level,questionId:state.answerIds[state.index],spanish:String(spanish||"").slice(0,600),swedish:String(item.swedish||"").slice(0,400),answers:item.answers,correct:results.every(Boolean)});
     const correct=results.every(Boolean);
