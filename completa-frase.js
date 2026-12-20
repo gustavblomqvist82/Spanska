@@ -6,7 +6,7 @@
     medium: { label: "Medel", blanks: 2, note: "Två luckor i varje mening. Tänk på verbform och hur orden passar ihop." },
     advanced: { label: "Avancerad", blanks: 4, note: "Långa meningar med fyra luckor. Håll reda på tempus, bisatser och flera delar av meningen." }
   };
-  const BANK = {
+  const LEGACY_BANK = {
     beginner: [
       ["Yo ___ pan.", "Jag äter bröd.", ["como","bebo","leo","tengo"], ["como"]],
       ["Ella ___ agua.", "Hon dricker vatten.", ["bebe","come","vive","abre"], ["bebe"]],
@@ -56,6 +56,94 @@
       ["Aunque al principio no ___ acostumbrado a trabajar desde casa, ahora ___ organizarme mejor, ___ descansos y ___ más tiempo con mi familia.", "Även om jag i början inte var van vid att arbeta hemifrån kan jag nu organisera mig bättre, ta pauser och tillbringa mer tid med min familj.", ["estaba","sé","tomar","pasar","estoy","sabe","tomo","paso"], ["estaba","sé","tomar","pasar"]]
     ]
   };
+
+
+  // Återanvänd webbplatsens gemensamma meningsbank och ordlista.
+  // De tidigare handskrivna frågorna finns kvar som reserv om en mening
+  // inte innehåller tillräckligt många ord som kan hämtas ur ordlistan.
+  function buildSharedBank() {
+    const sharedSentences = window.HolaSentenceBank;
+    const sharedWords = window.HolaWordBank;
+    if (!sharedSentences || !sharedWords) return LEGACY_BANK;
+
+    const requiredBlanks = { beginner: 1, easy: 1, medium: 2, advanced: 4 };
+    const result = {};
+
+    const normalizeWord = value => value.toLocaleLowerCase("es").normalize("NFC");
+    const wordEntries = sharedWords.getWords();
+    const bySpanish = new Map(
+      wordEntries.map(entry => [normalizeWord(entry.spanish.trim()), entry])
+    );
+
+    Object.keys(requiredBlanks).forEach(level => {
+      const sentenceGroup = sharedSentences[level];
+      const sentences = sentenceGroup && sentenceGroup.sentences ? sentenceGroup.sentences : [];
+      const needed = requiredBlanks[level];
+      const generated = [];
+
+      sentences.forEach(item => {
+        const matches = [];
+        const regex = /[\p{L}áéíóúüñÁÉÍÓÚÜÑ]+/gu;
+        let match;
+        while ((match = regex.exec(item.es)) !== null) {
+          const entry = bySpanish.get(normalizeWord(match[0]));
+          if (entry && !matches.some(candidate => candidate.answerIndex === match.index)) {
+            matches.push({
+              start: match.index,
+              end: match.index + match[0].length,
+              answer: match[0],
+              entry
+            });
+          }
+        }
+        if (matches.length < needed) return;
+
+        // Välj ord utspridda över meningen så att luckorna testar olika delar.
+        const selected = [];
+        for (let i = 0; i < needed; i++) {
+          const target = Math.round((i + 1) * (matches.length / (needed + 1)) - 1);
+          const candidate = matches[Math.max(0, Math.min(matches.length - 1, target))];
+          if (candidate && !selected.includes(candidate)) selected.push(candidate);
+        }
+        for (const candidate of matches) {
+          if (selected.length >= needed) break;
+          if (!selected.includes(candidate)) selected.push(candidate);
+        }
+        if (selected.length !== needed) return;
+        selected.sort((a, b) => a.start - b.start);
+
+        let sentence = item.es;
+        selected.slice().reverse().forEach(candidate => {
+          sentence = sentence.slice(0, candidate.start) + "___" + sentence.slice(candidate.end);
+        });
+
+        const answers = selected.map(candidate => candidate.answer);
+        const options = [...answers];
+        selected.forEach(candidate => {
+          const alternatives = sharedWords.getWords({
+            partOfSpeech: candidate.entry.partOfSpeech
+          }).filter(entry =>
+            normalizeWord(entry.spanish.trim()) !== normalizeWord(candidate.answer) &&
+            !options.some(option => normalizeWord(option) === normalizeWord(entry.spanish))
+          );
+          for (const entry of alternatives.sort(() => Math.random() - 0.5).slice(0, 3)) {
+            options.push(entry.spanish);
+          }
+        });
+
+        generated.push([sentence, item.sv, options, answers]);
+      });
+
+      // Behåll de handskrivna frågorna som reserv och fyll upp till minst 10.
+      const legacy = LEGACY_BANK[level] || [];
+      const combined = [...generated, ...legacy];
+      result[level] = combined.slice(0, Math.max(10, generated.length));
+    });
+
+    return result;
+  }
+
+  const BANK = buildSharedBank();
 
   const style = document.createElement("style");
   style.textContent = `
