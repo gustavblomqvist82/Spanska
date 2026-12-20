@@ -6,7 +6,7 @@
     easy: { label: "Lätt", blanks: [1], note: "Lite längre meningar med vanliga verb, adjektiv och prepositioner." },
     medium: { label: "Medel", blanks: [2, 3], note: "Flera luckor i samma mening. Tänk på verbform och hur orden passar ihop." },
     advanced: { label: "Avancerad", blanks: [4, 5, 6], note: "Längre meningar med flera luckor och mer avancerad grammatik." },
-    conversation: { label: "Konversation", blanks: [2, 3, 4], note: "Följ samtalet mellan två eller flera personer och fyll i orden som saknas." }
+    conversation: { label: "Konversation", blanks: [2, 3, 4], note: "Följ dialoger mellan två till fyra personer och fyll i orden som saknas." }
   };
 
   // Reservfrågor används endast om den gemensamma meningsbanken inte räcker.
@@ -48,7 +48,23 @@
     { sv: "En gäst checkar in på ett hotell.", lines: [["Recepcionista","Buenas tardes. ¿Tiene una ___?"],["Huésped","Sí, está a nombre de García."],["Recepcionista","¿Me puede ___ el pasaporte?"],["Huésped","Claro. Aquí lo tiene."]], answers:["reserva","mostrar"] },
     { sv: "Två kollegor pratar om ett möte.", lines: [["Elena","¿A qué hora empieza la ___?"],["Diego","A las diez, en la sala ___."],["Elena","Perfecto. ¿Llevas los ___?"],["Diego","Sí, están preparados."]], answers:["reunión","principal","documentos"] },
     { sv: "Några vänner väljer mat till middag.", lines: [["Clara","¿Qué os apetece ___?"],["Mario","Podemos preparar una ___."],["Lucía","Yo puedo comprar las ___."],["Clara","¡Perfecto! Entonces cocinamos juntos."]], answers:["comer","ensalada","verduras"] },
-    { sv: "Tre personer planerar en födelsedagsfest.", lines: [["Nuria","¿Cuándo es el ___ de Pablo?"],["Raúl","El sábado por la ___."],["Nuria","Tenemos que comprar un ___."],["Eva","Yo preparo la música."]], answers:["cumpleaños","noche","regalo"] }
+    { sv: "Tre personer planerar en födelsedagsfest.", lines: [["Nuria","¿Cuándo es el ___ de Pablo?"],["Raúl","El sábado por la ___."],["Nuria","Tenemos que comprar un ___."],["Eva","Yo preparo la música."]], answers:["cumpleaños","noche","regalo"] },
+
+    { sv: "En familj pratar om vad de ska laga till middag.", lines: [["Madre","¿Qué ___ para cenar?"],["Padre","Podemos preparar pescado."],["Hijo","Yo puedo ___ la mesa."],["Madre","Gracias. ¿Y tienes hambre?"],["Hija","Sí, tengo mucha ___."]], answers:["comemos","poner","hambre"] },
+    { sv: "En turist köper en biljett på stationen.", lines: [["Turista","Quisiera un ___ para Madrid."],["Empleado","¿Solo ida o ___?"],["Turista","Ida y vuelta, por favor."],["Empleado","El tren ___ a las nueve."]], answers:["billete","ida y vuelta","sale"] },
+    { sv: "Tre vänner pratar om vädret och helgen.", lines: [["Carlos","¿Qué tiempo va a hacer el sábado?"],["Lucía","Creo que va a ___."],["Andrés","Entonces podemos ir a la ___."],["Carlos","¡Buena idea! Llevaré una toalla."]], answers:["llover","playa"] },
+    { sv: "En person frågar efter hjälp i en butik.", lines: [["Cliente","Disculpe, ¿puede ___?"],["Dependienta","Claro. ¿Qué está buscando?"],["Cliente","Busco una camisa de mi ___."],["Dependienta","Tenemos varias en aquella sección."]], answers:["ayudarme","talla"] },
+    { sv: "Två studiekamrater förbereder sig inför ett prov.", lines: [["Pablo","¿Has estudiado para el ___?"],["Inés","Sí, pero necesito ___ los verbos."],["Pablo","Podemos practicar ___ de clase."],["Inés","¡Perfecto!"]], answers:["examen","repasar","después"] },
+    { sv: "En läkare frågar en patient hur hen mår.", lines: [["Médica","¿Qué le ___?"],["Paciente","Me duele la cabeza y tengo ___."],["Médica","¿Desde cuándo se siente así?"],["Paciente","Desde ayer por la ___."]], answers:["pasa","fiebre","tarde"] },
+    { sv: "Vänner bestämmer var de ska träffas.", lines: [["Eva","¿Dónde nos ___ esta noche?"],["Tomás","Delante del cine, a las ocho."],["Eva","¿Puedes llegar un poco ___?"],["Tomás","Sí, no hay problema."]], answers:["encontramos","antes"] },
+    { sv: "En gäst frågar om frukosten på hotellet.", lines: [["Huésped","¿A qué hora ___ el desayuno?"],["Recepcionista","De siete a diez, en la planta baja."],["Huésped","¿Está incluido en el ___?"],["Recepcionista","Sí, por supuesto."]], answers:["sirven","precio"] },
+    { sv: "En pappa pratar med sitt barn om skoldagen.", lines: [["Padre","¿Qué has hecho hoy en el ___?"],["Hija","Hemos leído un cuento y ___ matemáticas."],["Padre","¿Te ha gustado la ___?"],["Hija","Sí, ¡ha sido muy divertida!"]], answers:["colegio","estudiado","clase"] },
+    { sv: "Två grannar pratar om en borttappad hund.", lines: [["Vecina","¿Has visto a mi ___?"],["Vecino","¿Es el perro pequeño de color marrón?"],["Vecina","Sí. Se llama ___."],["Vecino","Creo que está en el jardín."]], answers:["perro","Toby"] },
+    { sv: "En kund vill betala på en restaurang.", lines: [["Cliente","La cuenta, por favor."],["Camarera","¿Va a pagar en ___ o con tarjeta?"],["Cliente","Con tarjeta. ¿Puedo ___ aquí?"],["Camarera","Sí, acerque la tarjeta al lector."]], answers:["efectivo","firmar"] },
+    { sv: "Fyra vänner planerar en filmkväll.", lines: [["Mario","¿Qué película queremos ___?"],["Sara","A mí me gustan las comedias."],["Leo","Yo prefiero una de ___."],["Mario","Podemos votar."],["Sara","¡Vale! Prepararé las palomitas."]], answers:["ver","aventuras"] },
+    { sv: "En person ringer för att boka en tid hos frisören.", lines: [["Recepcionista","Peluquería Sol, buenos días."],["Cliente","Quisiera ___ una cita."],["Recepcionista","¿Le viene bien el jueves?"],["Cliente","Sí, ¿a qué ___?"],["Recepcionista","A las cuatro de la tarde."]], answers:["reservar","hora"] },
+    { sv: "En lärare delar ut en gruppuppgift.", lines: [["Profesor","Hoy vais a trabajar en ___."],["Alba","¿Tenemos que escribir un texto?"],["Profesor","Sí, y después vais a ___ el trabajo."],["Hugo","¿Podemos elegir los grupos?"],["Profesor","Claro, podéis trabajar juntos."]], answers:["grupos","presentar"] },
+    { sv: "Två personer pratar om en kommande resa.", lines: [["Daniel","¿Has preparado la ___?"],["Mónica","Todavía no. Tengo que hacer la maleta."],["Daniel","No olvides el ___."],["Mónica","Gracias, lo pondré en el bolso."]], answers:["maleta","pasaporte"] }
   ];
 
   const normalize = value => String(value || "").toLocaleLowerCase("es").normalize("NFC");
@@ -181,8 +197,10 @@
     .complete-feedback[data-tone=error]{color:#a44735}
     .complete-help{font-size:.9rem;color:var(--muted);margin:8px 0}
     .complete-dialogue{display:grid;gap:10px;margin:14px 0 20px}
-    .complete-dialogue-line{padding:10px 14px;border-radius:12px;background:#f5f2e9;line-height:1.7}
-    .complete-dialogue-speaker{font-weight:800;color:var(--green);margin-right:8px}
+    .complete-dialogue-line{padding:12px 14px;border-radius:12px;background:#f5f2e9;line-height:1.8;border:1px solid #e8e2d7}
+    .complete-dialogue-line:nth-child(even){margin-left:clamp(0px,5vw,42px);background:#eef3e9}
+    .complete-dialogue-line:nth-child(odd){margin-right:clamp(0px,5vw,42px)}
+    .complete-dialogue-speaker{display:inline-block;font-weight:850;color:var(--green);margin-right:9px;min-width:76px}
     @media(max-width:850px){.complete-levels{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:560px){.complete-levels{grid-template-columns:1fr 1fr}.complete-game{padding:19px}}
   `;
@@ -193,7 +211,7 @@
   launcher.dataset.gameRow = "complete";
   launcher.innerHTML = `<button class="card game-launcher" type="button" data-complete-launch aria-expanded="false" aria-controls="complete-panel">
     <span class="number">06</span><h3>Fyll i orden i meningar</h3>
-    <p>Fyll i de saknade spanska orden. Dra orden till luckorna eller skriv svaren själv.</p>
+    <p>Fyll i saknade ord i meningar och samtal. Dra orden till luckorna eller skriv svaren själv.</p>
     <span class="launcher-action">Öppna övningen <span aria-hidden="true">→</span></span>
   </button>`;
   const panel = document.createElement("div");
