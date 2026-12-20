@@ -259,7 +259,7 @@
   panels.append(panel);
 
   const $ = id => panel.querySelector("#" + id);
-  const state = {level:"beginner",deck:[],index:0,score:0,locked:false,started:false};
+  const state = {level:"beginner",deck:[],index:0,score:0,locked:false,started:false,sessionId:null,answerIds:[],startPromise:null};
   const getCurrent = () => state.deck[state.index];
 
   function closeOtherPanels() {
@@ -282,7 +282,9 @@
     const used=state.deck.map(item=>item.id||item.sentence);
     try{sessionStorage.setItem(key,JSON.stringify([...recent,...used].slice(-Math.max(10,Math.floor(source.length*.35)))));}catch(_){}
   }
-  function startRound(){state.index=0;state.score=0;state.locked=false;state.started=true;makeDeck();render();}
+  function questionId(item,index){return String(item.id||item.sentence||(item.lines||[]).map(line=>line.speaker+":"+line.text).join("|")||("question-"+index)).slice(0,480);}
+  function saveProgress(body){if(!window.SpanskaAuth||!SpanskaAuth.ready)return Promise.resolve(null);return SpanskaAuth.api("/api/completa-frase-progress",body,"POST").catch(error=>{console.warn("Completa la frase: resultatet kunde inte sparas.",error);return null;});}
+  function startRound(){state.index=0;state.score=0;state.locked=false;state.started=true;makeDeck();state.sessionId=crypto.randomUUID();state.answerIds=state.deck.map((item,index)=>questionId(item,index));state.startPromise=saveProgress({action:"start",sessionId:state.sessionId,level:state.level,questionIds:state.answerIds});render();}
 
   function makeSlot(index) {
     const slot=document.createElement("span");slot.className="complete-slot";slot.dataset.slot=String(index);
@@ -406,7 +408,7 @@
     box.hidden = false;
   }
 
-  function checkAnswer() {
+  async function checkAnswer() {
     if(state.locked)return;
     const item=getCurrent();
     const entered=item.answers.map((_,i)=>$(`complete-input-${i}`).value);
@@ -414,6 +416,9 @@
     state.locked=true;
     const results=entered.map((value,i)=>clean(value)===clean(item.answers[i]));
     renderLearning(item, results);
+    const spanish=state.level==="conversation" ? item.lines.map(line=>line.speaker+": "+line.text.replace(/\\{\\{\\d+\\}\\}/g,"___")).join(" / ") : item.sentence;
+    await state.startPromise;
+    await saveProgress({action:"answer",attemptId:crypto.randomUUID(),sessionId:state.sessionId,level:state.level,questionId:state.answerIds[state.index],spanish:String(spanish||"").slice(0,600),swedish:String(item.swedish||"").slice(0,400),answers:item.answers,correct:results.every(Boolean)});
     const correct=results.every(Boolean);
     results.forEach((ok,index)=>{
       const slot=panel.querySelector(`[data-slot="${index}"]`);
@@ -431,6 +436,7 @@
     $("complete-next").textContent=state.index===state.deck.length-1?"Visa resultat":"Nästa";
   }
   function summary() {
+    if(state.sessionId){saveProgress({action:"complete",sessionId:state.sessionId});state.sessionId=null;}
     $("complete-count").textContent="Rundan klar!";$("complete-progress-bar").style.width="100%";
     $("complete-translation").textContent="Bra jobbat – du har gått igenom hela rundan.";
     $("complete-dialogue").hidden=true;$("complete-sentence").hidden=false;$("complete-learning").hidden=true;
