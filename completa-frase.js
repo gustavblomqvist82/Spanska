@@ -317,7 +317,6 @@
     const item=getCurrent();if(!item)return summary();
     panel.querySelector(".complete-game").dataset.level=state.level;
     $("complete-count").textContent=`${LEVELS[state.level].label} · ${state.level==="conversation"?"Dialog": "Mening"} ${state.index+1} av ${state.deck.length}`;
-    renderLearning(item, results);
     $("complete-score").textContent=`Poäng: ${state.score}`;
     $("complete-progress-bar").style.width=`${state.index/state.deck.length*100}%`;
     $("complete-translation").textContent=item.swedish||"";
@@ -414,6 +413,7 @@
     if(entered.some(value=>!value.trim())){$("complete-feedback").textContent="Fyll i alla luckor innan du kontrollerar.";$("complete-feedback").dataset.tone="error";return;}
     state.locked=true;
     const results=entered.map((value,i)=>clean(value)===clean(item.answers[i]));
+    renderLearning(item, results);
     const correct=results.every(Boolean);
     results.forEach((ok,index)=>{
       const slot=panel.querySelector(`[data-slot="${index}"]`);
