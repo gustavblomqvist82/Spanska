@@ -1,10 +1,10 @@
 (() => {
   "use strict";
   const LEVELS = {
-    beginner: { label: "Nybörjare", blanks: 1, note: "Fyll i ett enkelt ord i korta meningar." },
-    easy: { label: "Lätt", blanks: 1, note: "Träna på vanliga verb, substantiv och beskrivningar." },
-    medium: { label: "Medel", blanks: 2, note: "Nu saknas två ord i varje mening." },
-    advanced: { label: "Avancerad", blanks: 2, note: "Längre meningar och två ord att hålla reda på." }
+    beginner: { label: "Nybörjare", blanks: 1, note: "Korta meningar med vanliga ord. Läs den svenska meningen som stöd." },
+    easy: { label: "Lätt", blanks: 1, note: "Lite längre meningar med vanliga verb, adjektiv och prepositioner." },
+    medium: { label: "Medel", blanks: 2, note: "Två luckor i varje mening. Tänk på verbform och hur orden passar ihop." },
+    advanced: { label: "Avancerad", blanks: 4, note: "Långa meningar med fyra luckor. Håll reda på tempus, bisatser och flera delar av meningen." }
   };
   const BANK = {
     beginner: [
@@ -32,28 +32,28 @@
       ["Ella lleva una chaqueta ___ en invierno.", "Hon har på sig en blå jacka på vintern.", ["azul","azules","azula","azulo"], ["azul"]]
     ],
     medium: [
-      ["No ___ café ahora.", "Jag vill inte ha kaffe nu.", ["quiero","quiere","quieres","queremos"], ["quiero"]],
-      ["Mis amigos nunca ___ tarde.", "Mina vänner kommer aldrig sent.", ["llegan","llega","llegamos","llegar"], ["llegan"]],
-      ["Mi hermana no puede venir porque ___.", "Min syster kan inte komma eftersom hon arbetar.", ["trabaja","trabajo","trabajan","trabajar"], ["trabaja"]],
-      ["Cuando hace frío, ___ té caliente.", "När det är kallt dricker vi varmt te.", ["bebemos","bebéis","beben","bebo"], ["bebemos"]],
-      ["No me ___ esperar en la fila.", "Jag tycker inte om att stå i kö.", ["gusta","gustan","gusto","gustas"], ["gusta"]],
-      ["Ayer ___ los billetes, pero olvidamos el mapa.", "I går köpte vi biljetterna men glömde kartan.", ["compramos","compremos","compran","compra"], ["compramos"]],
-      ["Si no tienes tiempo, podemos ___ mañana.", "Om du inte har tid kan vi prata i morgon.", ["hablar","hablo","hablando","habla"], ["hablar"]],
-      ["Ella se despierta ___, aunque trabaja hasta tarde.", "Hon vaknar tidigt trots att hon arbetar till sent.", ["temprano","tarde","despacio","lejos"], ["temprano"]],
-      ["Nunca dejo las llaves ___ la mesa.", "Jag lägger aldrig nycklarna på bordet.", ["sobre","entre","hacia","desde"], ["sobre"]],
-      ["¿Por qué no me ___ después de la clase?", "Varför ringde du mig inte efter lektionen?", ["llamaste","llamó","llamaron","llamaba"], ["llamaste"]]
+      ["Ayer nosotros ___ al mercado y ___ fruta fresca.", "I går gick vi till marknaden och köpte färsk frukt.", ["fuimos","compramos","vamos","compra","salimos","compré"], ["fuimos","compramos"]],
+      ["Mi hermano ___ mucho, pero sus amigos ___ jugar al fútbol.", "Min bror studerar mycket, men hans vänner föredrar att spela fotboll.", ["estudia","prefieren","estudian","prefiere","estudiar","preferir"], ["estudia","prefieren"]],
+      ["Si mañana ___ buen tiempo, ___ una excursión.", "Om det blir fint väder i morgon gör vi en utflykt.", ["hace","haremos","hacemos","hará","hacer","hicimos"], ["hace","haremos"]],
+      ["Laura ___ la cena mientras yo ___ la mesa.", "Laura lagar middagen medan jag dukar bordet.", ["prepara","pongo","preparo","pone","preparar","poner"], ["prepara","pongo"]],
+      ["No ___ salir porque todavía ___ mucho trabajo.", "Jag kan inte gå ut eftersom jag fortfarande har mycket arbete.", ["puedo","tengo","puede","tiene","poder","tener"], ["puedo","tengo"]],
+      ["Cuando mis padres ___, siempre ___ juntos.", "När mina föräldrar kommer lagar vi alltid mat tillsammans.", ["llegan","cocinamos","llega","cocinan","llegar","cocinar"], ["llegan","cocinamos"]],
+      ["El tren ___ tarde y nosotros ___ que esperar.", "Tåget var försenat och vi var tvungna att vänta.", ["llegó","tuvimos","llega","tenemos","llegar","tener"], ["llegó","tuvimos"]],
+      ["¿Puedes ___ la ventana y ___ la luz, por favor?", "Kan du stänga fönstret och släcka lampan, tack?", ["cerrar","apagar","cierra","apaga","cerramos","apagamos"], ["cerrar","apagar"]],
+      ["Mis vecinos ___ en Madrid, pero ___ a menudo.", "Mina grannar bor i Madrid, men reser ofta.", ["viven","viajan","vive","viaja","vivir","viajar"], ["viven","viajan"]],
+      ["Después de clase, ___ mis deberes y ___ un rato.", "Efter lektionen gör jag mina läxor och vilar en stund.", ["hago","descanso","hace","descansa","hacer","descansar"], ["hago","descanso"]]
     ],
     advanced: [
-      ["Aunque ___ cansado, quiero ___ contigo.", "Även om jag är trött vill jag prata med dig.", ["estoy","hablar","soy","hablo"], ["estoy","hablar"]],
-      ["Si hubiéramos ___ antes, no habríamos ___ el tren.", "Om vi hade gått tidigare skulle vi inte ha missat tåget.", ["salido","perdido","salimos","perdemos"], ["salido","perdido"]],
-      ["Me alegra que ___ tiempo para ___.", "Jag är glad att du har tid att hjälpa mig.", ["tengas","ayudar","tienes","ayudas"], ["tengas","ayudar"]],
-      ["Cuando ___ a casa, te ___ un mensaje.", "När jag kommer hem skickar jag ett meddelande till dig.", ["llegue","enviaré","llego","envío"], ["llegue","enviaré"]],
-      ["No creo que ellos ___ la respuesta correcta.", "Jag tror inte att de känner till det rätta svaret.", ["sepan","conozcan","saben","conocen"], ["sepan","conozcan"]],
-      ["La película ___ tan interesante que no ___ dormir.", "Filmen var så intressant att jag inte kunde sova.", ["era","podía","es","puedo"], ["era","podía"]],
-      ["Antes de que ___, tenemos que ___ la decisión.", "Innan du går måste vi fatta beslutet.", ["te vayas","tomar","vas","tomas"], ["te vayas","tomar"]],
-      ["Si me lo ___, habría podido ___.", "Om du hade sagt det till mig skulle jag ha kunnat hjälpa dig.", ["hubieras dicho","ayudarte","dices","ayudar"], ["hubieras dicho","ayudarte"]],
-      ["No solo ___ español, sino que también ___ francés.", "Hon talar inte bara spanska, utan även franska.", ["habla","entiende","hablo","entiendo"], ["habla","entiende"]],
-      ["Por mucho que ___, no ___ cambiarlo todo.", "Hur mycket jag än försöker kan jag inte ändra allt.", ["lo intente","puedo","intento","puede"], ["lo intente","puedo"]]
+      ["Aunque ___ mucho trabajo esta semana, espero ___ el informe antes del viernes y ___ a mis compañeros para que puedan ___lo.", "Även om jag har mycket arbete den här veckan hoppas jag bli klar med rapporten före fredag och skicka den till mina kollegor så att de kan läsa den.", ["tengo","terminar","enviarlo","leer","tenga","termino","envío","leen"], ["tengo","terminar","enviarlo","leer"]],
+      ["Si ___ con más tiempo, ___ el tren, ___ nuestras maletas tranquilamente y no ___ que correr por la estación.", "Om vi hade gått hemifrån tidigare skulle vi ha hunnit med tåget, packat våra väskor i lugn och ro och sluppit springa genom stationen.", ["hubiéramos salido","habríamos tomado","preparado","habríamos tenido","salimos","tomamos","preparamos","tenemos"], ["hubiéramos salido","habríamos tomado","preparado","habríamos tenido"]],
+      ["La profesora nos ___ que ___ atención, ___ las instrucciones y ___ cualquier duda antes del examen.", "Läraren sa åt oss att vara uppmärksamma, läsa instruktionerna och fråga om allt vi undrade över före provet.", ["pidió","prestáramos","leyéramos","preguntáramos","pide","prestamos","leemos","preguntamos"], ["pidió","prestáramos","leyéramos","preguntáramos"]],
+      ["Cuando ___ a la ciudad, ___ una habitación cerca del centro, ___ el equipaje y ___ a conocer el barrio.", "När vi kommer till staden bokar vi ett rum nära centrum, lämnar bagaget och går ut för att upptäcka området.", ["lleguemos","reservaremos","dejaremos","saldremos","llegamos","reservamos","dejamos","salimos"], ["lleguemos","reservaremos","dejaremos","saldremos"]],
+      ["No ___ suficiente con que ___ la verdad; también es importante que ___ las consecuencias y ___ de nuestros errores.", "Det räcker inte att säga sanningen; det är också viktigt att vi förstår konsekvenserna och lär oss av våra misstag.", ["es","digamos","comprendamos","aprendamos","sea","decimos","comprendemos","aprendemos"], ["es","digamos","comprendamos","aprendamos"]],
+      ["A pesar de que ___ lloviendo cuando ___ del hotel, ___ caminar hasta el museo porque ___ una exposición muy interesante.", "Trots att det regnade när vi lämnade hotellet bestämde vi oss för att gå till museet eftersom det fanns en mycket intressant utställning.", ["estaba","salimos","decidimos","había","estuvo","salíamos","decidíamos","hubo"], ["estaba","salimos","decidimos","había"]],
+      ["Mi jefe quiere que ___ el proyecto hoy, aunque todavía ___ varios detalles que ___ revisar antes de que el cliente ___ la propuesta.", "Min chef vill att vi avslutar projektet i dag, även om det fortfarande finns flera detaljer som måste granskas innan kunden får se förslaget.", ["terminemos","quedan","debemos","vea","terminamos","quedamos","debemos","ve"], ["terminemos","quedan","debemos","vea"]],
+      ["Si ___ la oportunidad de vivir en otro país, ___ el idioma local, ___ nuevas amistades y ___ todo lo posible sobre su cultura.", "Om jag fick möjlighet att bo i ett annat land skulle jag lära mig det lokala språket, få nya vänner och upptäcka så mycket som möjligt om kulturen.", ["tuviera","aprendería","haría","descubriría","tengo","aprendo","hago","descubro"], ["tuviera","aprendería","haría","descubriría"]],
+      ["Antes de que los invitados ___, ___ la mesa, ___ las bebidas en la nevera y ___ la música.", "Innan gästerna kommer dukar vi bordet, ställer dryckerna i kylskåpet och sätter på musiken.", ["lleguen","pondremos","dejaremos","encenderemos","llegan","ponemos","dejamos","encendemos"], ["lleguen","pondremos","dejaremos","encenderemos"]],
+      ["Aunque al principio no ___ acostumbrado a trabajar desde casa, ahora ___ organizarme mejor, ___ descansos y ___ más tiempo con mi familia.", "Även om jag i början inte var van vid att arbeta hemifrån kan jag nu organisera mig bättre, ta pauser och tillbringa mer tid med min familj.", ["estaba","sé","tomar","pasar","estoy","sabe","tomo","paso"], ["estaba","sé","tomar","pasar"]]
     ]
   };
 
@@ -66,8 +66,11 @@
     .complete-levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:18px 0}
     .complete-level{padding:10px 8px;border:1px solid #e9e3d8;border-radius:12px;background:#fffefa;color:var(--ink);font:inherit;font-weight:750;cursor:pointer}
     .complete-level[aria-pressed=true]{border-color:var(--green);background:#e8f0e3;color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
-    .complete-translation{padding:13px 16px;border-radius:12px;background:#f4ead5;color:var(--muted);margin:16px 0}
-    .complete-sentence{font-family:Georgia,serif;font-size:clamp(1.35rem,3vw,1.9rem);line-height:1.55;margin:18px 0}
+    .complete-translation{padding:8px 12px;border-radius:10px;background:#f4ead5;color:var(--muted);margin:12px 0 7px;font-size:.86rem;line-height:1.45}
+    .complete-translation::before{content:"Svenska · ";font-weight:800;color:var(--ink)}
+    .complete-sentence{font-family:Georgia,serif;font-size:clamp(1.35rem,3vw,1.9rem);line-height:1.6;margin:8px 0 18px}
+    .complete-game[data-level="advanced"] .complete-sentence{font-size:clamp(1.2rem,2.5vw,1.65rem);line-height:1.7}
+    .complete-game[data-level="advanced"] .complete-slot{min-width:108px;min-height:46px}
     .complete-slot{display:inline-flex;min-width:94px;min-height:43px;vertical-align:middle;align-items:center;justify-content:center;padding:3px 10px;margin:2px;border:2px dashed #b6b9a8;border-radius:10px;background:#f4f4eb;color:var(--green);font:700 1rem ui-sans-serif,system-ui}
     .complete-slot.filled{border-style:solid;background:#e8f0e3}
     .complete-slot.over{border-color:var(--coral);background:#fff0e8}
@@ -160,10 +163,12 @@
   function render() {
     const item = state.deck[state.index];
     if (!item) return summary();
+    panel.querySelector(".complete-game").dataset.level = state.level;
     $("complete-count").textContent = `${LEVELS[state.level].label} · Mening ${state.index+1} av ${state.deck.length}`;
     $("complete-score").textContent = `Poäng: ${state.score}`;
     $("complete-progress-bar").style.width = `${state.index/state.deck.length*100}%`;
     $("complete-translation").textContent = item.swedish;
+    $("complete-translation").hidden = !["beginner", "easy"].includes(state.level);
     $("complete-level-note").textContent = LEVELS[state.level].note;
     $("complete-feedback").textContent = "";
     $("complete-feedback").dataset.tone = "";
