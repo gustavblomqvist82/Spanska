@@ -30,6 +30,7 @@ create table if not exists public.school_students (
  session_id uuid not null references public.school_sessions(id) on delete cascade,
  class_id uuid not null references public.school_classes(id) on delete cascade,
  nickname text not null check (char_length(nickname) between 1 and 20),
+ pending_nickname text check (pending_nickname is null or char_length(pending_nickname) between 1 and 20),
  access_hash text not null unique,
  reentry_hash text unique,
  reentry_expires_at timestamptz,
