@@ -199,7 +199,7 @@
     }));
     const distractors = shuffle(CONVERSATIONS.flatMap(item=>item.answers))
       .filter((word,i,list)=>list.findIndex(other=>normalize(other)===normalize(word))===i && !answers.some(answer=>normalize(answer)===normalize(word)))
-      .slice(0,4);
+      .slice(0,12);
     const options = shuffle([...answers, ...distractors]);
     const difficulty = Object.keys(CONVERSATION_POOLS).find(level => CONVERSATION_POOLS[level].includes(index)) || "medium";
     return {id:`dialogue-${index}`,difficulty,swedish:dialogue.sv,lines,answers,options};
