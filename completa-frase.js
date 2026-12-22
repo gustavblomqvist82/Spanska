@@ -180,7 +180,7 @@
     const count = Math.min(dialogue.answers.length, config.blanks);
     const lines = dialogue.lines.map(line => ({
       speaker: line.speaker,
-      text: line.text.replace(/\\{\\{(\\d+)\\}\\}/g, (token, rawIndex) => {
+      text: line.text.replace(/\{\{(\d+)\}\}/g, (token, rawIndex) => {
         const index = Number(rawIndex);
         return index < count ? `{{${index}}}` : (dialogue.answers[index] || token);
       })
