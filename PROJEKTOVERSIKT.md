@@ -72,10 +72,10 @@ Målet är en gemensam källa för språkdata som kan återanvändas av spel, ö
 |---|---:|---|
 | Ord | 147 | `wordbank.js` på `main` |
 | Meningar | 211 | `sentence-data.js` på `main` |
-| Dialoger | 142 | `completa-frase.js` på `feature/completa-la-frase-v1` |
+| Dialoger | 142 | `completa-frase.js` på `feature/completa-la-frase-v1` (93 befintliga + 49 tillagda i aktuell filversion) |
 | Strukturerade grammatikposter | 0 identifierade | Behöver byggas |
 
-**Viktigt:** Dialogerna är inventerade på en separat feature-gren och ska inte betraktas som införda på `main`. Deras nuvarande nivåindelning och index behöver rättas innan de kan användas som en tillförlitlig gemensam bank.
+**Viktigt:** Dialogerna finns på en separat feature-gren och ska inte betraktas som införda på `main`. GitHub-kontrollen 2026-12-22 visar att den aktuella filen innehåller 142 dialogposter. Den senaste committen avser 49 nya dialogposter, men nivåintervallen och urvalen reserverar 52 indexplatser (93–144). Tre index (142–144) saknar motsvarande poster och behöver rättas innan dialogerna kan användas som en tillförlitlig gemensam bank.
 
 ### Identifierade brister
 
@@ -123,4 +123,42 @@ Första versionen rekommenderas använda gemensamma JavaScript-/JSON-filer i Git
 
 **Säkerhetsregel:** Inga kodfiler, grenar, PR:er eller databaser har ändrats inom språkbankens inventeringsarbete. Ingen implementation får påbörjas förrän Gustav uttryckligen godkänner övergången från planering till implementation.
 
+
 ---
+
+## 6. Aktuellt läge: Completa la frase
+
+**Status:** Aktiv utveckling på den separata grenen `feature/completa-la-frase-v1`. Funktionen är inte mergead till `main`.
+
+### Verifierat mot GitHub 2026-12-22
+
+- **Senaste branch-commit:** `2065c4aee1aef09472ab689e0cfc4897302c19e0` (2026-12-22 11:30:35 UTC).
+- **Commitmeddelande:** `Greatly expand intermediate and advanced dialogue and vocabulary banks`.
+- **Ändrad fil i senaste committen:** `completa-frase.js` (+64 / -2 rader).
+- **Aktuell filversion:** 142 dialogposter identifierade i `completa-frase.js`: 93 poster i den befintliga dialoglistan och 49 poster i `EXTRA_HIGHER_CONVERSATIONS`.
+- Koden definierar fem lägen: Nybörjare, Lätt, Medel, Avancerad och Konversation.
+- Koden innehåller stöd för drag-and-drop, inskrivna svar, svensk text som stöd samt poäng/återkoppling och omspelning. Detta är kodinspektion, inte ett genomfört funktionstest.
+
+### Identifierad avvikelse – måste rättas
+
+Den senaste committen utökar urvalen för Medel med 20 index (93–112) och Avancerad med 32 index (113–144), alltså 52 avsedda platser. Samtidigt lägger `EXTRA_HIGHER_CONVERSATIONS` till 49 faktiska dialogposter. Dialoglistan får därmed 142 poster med giltiga index 0–141, medan urvalen kan begära index 142, 143 och 144.
+
+**Konsekvens:** Tre dialogreferenser saknar motsvarande dialogpost. Completa la frase behöver rätta dialoginnehållet eller indexintervallen innan funktionen kan betraktas som färdigtestad.
+
+### Branch- och PR-status
+
+- Grenen är **28 commits före och 6 commits efter `main`** enligt GitHubs jämförelse 2026-12-22; grenarna har alltså divergerat.
+- Ingen aktuell PR för `feature/completa-la-frase-v1` kunde identifieras i repots PR-lista vid kontrollen.
+- Ingen Vercel Preview för denna gren har verifierats här.
+- Inga ändringar har gjorts i `main`, Supabase eller produktionsmiljön genom denna kontroll.
+
+### Ansvar och nästa steg
+
+1. Completa la frase-arbetschatten rättar de tre saknade dialogposterna eller justerar indexintervallen så att alla referenser är giltiga.
+2. Granska dialogernas språk, luckor, facit och svarsalternativ samt nivåindelningen.
+3. Kör syntaxkontroll och funktionstest i Vercel Preview när en PR finns.
+4. Samordna dialogernas framtida ID:n och format med språkbankens arbetschatt. Skapa ingen parallell gemensam språkbank i spelet.
+5. Kontrollera skillnaderna mot `main` och möjliga konflikter innan en PR skapas eller uppdateras.
+
+**Säkerhetsregel:** Ingen merge till `main` och inga produktions- eller Supabase-ändringar utan Gustavs uttryckliga godkännande.
+
