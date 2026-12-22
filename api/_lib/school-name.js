@@ -1,9 +1,9 @@
 "use strict";
 
-const BAD_NAME_PATTERN = /(?:^|[^\\p{L}\\p{N}])(?:fuck|f[u*]ck|fucking|shit|shithead|bitch|asshole|bastard|fan|jävlar|helvete|hora|fitta|kuk|knulla|hata|puta|mierda|joder|cabr[oó]n|cabron|coño)(?=$|[^\\p{L}\\p{N}])/iu;
+const BAD_NAME_PATTERN = /(?:^|[^\p{L}\p{N}])(?:fuck|f[u*]ck|fucking|shit|shithead|bitch|asshole|bastard|fan|jävlar|helvete|hora|fitta|kuk|knulla|hata|puta|mierda|joder|cabr[oó]n|cabron|coño)(?=$|[^\p{L}\p{N}])/iu;
 
 function normalizeDisplayName(value) {
-  return String(value ?? "").normalize("NFC").trim().replace(/\\s+/gu, " ");
+  return String(value ?? "").normalize("NFC").trim().replace(/\s+/gu, " ");
 }
 
 function isInappropriateDisplayName(value) {
