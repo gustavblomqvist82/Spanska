@@ -385,6 +385,7 @@
     .complete-level[aria-pressed=true]{border-color:var(--green);background:#e8f0e3;color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
     .complete-translation{padding:8px 12px;border-radius:10px;background:#f4ead5;color:var(--muted);margin:12px 0 7px;font-size:.86rem;line-height:1.45}
     .complete-translation::before{content:"Svenska · ";font-weight:800;color:var(--ink)}
+    .complete-translation[data-kind="situation"]::before{content:"Situation · "}
     .complete-sentence{font-family:Georgia,serif;font-size:clamp(1.35rem,3vw,1.9rem);line-height:1.6;margin:8px 0 18px}
     .complete-game[data-level="advanced"] .complete-sentence{font-size:clamp(1.2rem,2.5vw,1.65rem);line-height:1.7}
     .complete-game[data-level="advanced"] .complete-slot{min-width:108px;min-height:46px}
@@ -545,11 +546,13 @@
     $("complete-score").textContent=`Poäng: ${state.score}`;
     $("complete-progress-bar").style.width=`${state.index/state.deck.length*100}%`;
     $("complete-translation").textContent=item.swedish||"";
+    $("complete-translation").dataset.kind=state.level==="conversation"?"situation":"translation";
     $("complete-translation").hidden=!(state.level==="beginner"||state.level==="easy"||(state.level==="conversation"&&state.conversationLevel!=="advanced"));
     $("complete-conversation-levels").hidden=state.level!=="conversation";
     $("complete-conversation-levels").querySelectorAll("[data-conversation-level]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.conversationLevel===state.conversationLevel)));
-    if(state.level==="conversation")$("complete-level-note").textContent=CONVERSATION_LEVELS[state.conversationLevel].note;
-    $("complete-level-note").textContent=LEVELS[state.level].note;
+    $("complete-level-note").textContent=state.level==="conversation"
+      ? CONVERSATION_LEVELS[state.conversationLevel].note
+      : LEVELS[state.level].note;
     $("complete-feedback").textContent="";$("complete-feedback").dataset.tone="";$("complete-learning").hidden=true;$("complete-learning-content").replaceChildren();
     $("complete-check").hidden=false;$("complete-next").hidden=true;
     const dialogue=state.level==="conversation";
