@@ -14,6 +14,7 @@
 | **PR #40** | Skolläge (lärarinloggning & elevnamnsbyte) | Öppen (Draft), Vercel Preview Ready | `index.html` m.fl. | **OBS:** Krockar med PR #42 i `index.html`. Väntar på test och databasbeslut. |
 | **PR #41** | Snake Español | Öppen | Ej verifierat här | Kontrollera berörda filer innan merge. |
 | **PR #42** | Privata rum | Öppen | `index.html` m.fl. | **OBS:** Ändrar också `index.html` – samordna med PR #40 innan sammanslagning. |
+| **PR #43** | Projektöversikt och gemensamma instruktioner | Öppen | `PROJEKTOVERSIKT.md`, `GEMENSAMMA_PROJEKTINSTRUKTIONER.md` | Dokumenterar språkbankens inventering och gemensamma arbetsregler. |
 | **PR #45** | `kom ihåg lista.md` | Öppen | `kom ihåg lista.md` | Punkt 5 om spanska bokstäver har lagts till. |
 
 ---
