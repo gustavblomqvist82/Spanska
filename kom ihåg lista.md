@@ -55,3 +55,6 @@ Punkter vi vill jobba vidare med framåt:
   3. **Medel:** Ord med accenttecken eller ljud som stavas på flera sätt, till exempel *b/v*, *c/s/z* och *g/j*.
   4. **Avancerad:** Längre och mindre vanliga ord med flera stavningsutmaningar, inklusive accenter och *ü*.
 
+## Skolpilot och databas
+
+- [ ] **Bestäm och förbered databasmiljö innan skolpilot med riktiga elever.** Skollägesmigreringen finns i `supabase/migrations/20261218230000_school_pilot.sql`. Den lägger till fyra nya tabeller, index och Row Level Security (RLS); den har inte körts och produktionsdatabasen saknar skoltabellerna. Granska migreringen och lärarnas e-postinloggning, välj testmiljö och godkänn den innan riktiga elevuppgifter används. Produktionskörning kräver projektägarens uttryckliga godkännande. En Supabase-utvecklingsgren kan medföra kostnad; ta fram och godkänn kostnaden innan en sådan skapas.

@@ -1,1 +1,1 @@
-{"private":true,"dependencies":{"@supabase/supabase-js":"^2.57.0"}}
+{"private":true,"dependencies":{"@supabase/supabase-js":"^2.57.0"},"scripts":{"test:school":"node --test tests/school-name.test.js"}}
