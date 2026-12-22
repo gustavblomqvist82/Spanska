@@ -187,7 +187,7 @@
     beginner: [0, 1, 2, 4, 9, 10, 15, 25, 26, 27, 28, ...Array.from({length:12},(_,i)=>45+i)],
     easy: [3, 5, 6, 12, 16, 17, 19, 20, 21, 22, 23, 24, 29, 30, 31, 32, ...Array.from({length:12},(_,i)=>57+i)],
     medium: [7, 8, 11, 13, 14, 18, 33, 34, 35, 36, ...Array.from({length:12},(_,i)=>69+i), ...Array.from({length:20},(_,i)=>93+i)],
-    advanced: [37, 38, 39, 40, 41, 42, 43, 44, ...Array.from({length:12},(_,i)=>81+i), ...Array.from({length:32},(_,i)=>113+i)]
+    advanced: [37, 38, 39, 40, 41, 42, 43, 44, ...Array.from({length:12},(_,i)=>81+i), ...Array.from({length:29},(_,i)=>113+i)]
   };
 
 
@@ -307,7 +307,7 @@
   ];
   const HIGHER_LEVEL_RANGES = {
     medium: [93, 112],
-    advanced: [113, 144]
+    advanced: [113, 141]
   };
   EXTRA_HIGHER_CONVERSATIONS.forEach(dialogue => CONVERSATIONS.push(dialogue));
 
