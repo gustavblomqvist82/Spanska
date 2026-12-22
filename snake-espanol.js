@@ -220,14 +220,29 @@
     }
 
     targets.forEach((target) => {
-      ctx.fillStyle = '#d5dfc9';
-      ctx.fillRect(target.x * CELL + 1, target.y * CELL + 1, CELL - 2, CELL - 2);
-      ctx.fillStyle = '#20291f';
-      ctx.font = 'bold 13px system-ui';
+      const centerX = target.x * CELL + CELL / 2;
+      const centerY = target.y * CELL + CELL / 2;
+      ctx.font = '800 22px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const label = target.displayText.length > 12 ? target.displayText.slice(0, 11) + '…' : target.displayText;
-      ctx.fillText(label, target.x * CELL + CELL / 2, target.y * CELL + CELL / 2);
+      const labelWidth = Math.ceil(ctx.measureText(target.displayText).width);
+      const boxWidth = Math.min(Math.max(labelWidth + 28, 104), 250);
+      const boxHeight = 46;
+      const boxX = centerX - boxWidth / 2;
+      const boxY = centerY - boxHeight / 2;
+
+      ctx.fillStyle = '#d5dfc9';
+      ctx.fillRect(target.x * CELL + 1, target.y * CELL + 1, CELL - 2, CELL - 2);
+      ctx.fillStyle = '#fffefa';
+      ctx.strokeStyle = '#78936f';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#20291f';
+      ctx.fillText(target.displayText, centerX, centerY, boxWidth - 18);
     });
 
     const activeSkin = skins.find((skin) => skin.id === profile.selectedSkin) || skins[0];
