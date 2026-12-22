@@ -152,8 +152,9 @@ async function studentAction(db,body,res){
    if(lookupError)throw lookupError;
    const normalized=nextName.toLocaleLowerCase("sv-SE");
    if((others||[]).some(other=>[other.nickname,other.pending_nickname].filter(Boolean).some(value=>value.toLocaleLowerCase("sv-SE")===normalized)))throw err("Namnet är redan upptaget eller föreslaget av en annan elev.");
-   const {error:updateError}=await db.from("school_students").update({pending_nickname:nextName}).eq("id",student.id).is("pending_nickname",null);
+   const {data:updated,error:updateError}=await db.from("school_students").update({pending_nickname:nextName}).eq("id",student.id).is("pending_nickname",null).select("id").maybeSingle();
    if(updateError)throw updateError;
+   if(!updated)throw err("Ett namnförslag väntar redan på läraren.",409);
    return send(res,200,{ok:true,pending_nickname:nextName});
  }
  if(action==="chooseGame"){
