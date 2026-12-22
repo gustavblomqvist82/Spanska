@@ -39,6 +39,7 @@
 3. **Namnfilter är endast en enkel ordlista.** Det stoppar kända ord som fristående ord men är inte en fullständig modereringslösning eller ett skydd mot alla stavningsvarianter.
 4. **Ingen faktisk Supabase-miljötestning har gjorts i denna kodändring.** Migration och Auth-konfiguration måste verifieras i en separat testmiljö.
 5. **Ingen penetrationstestning har utförts.** Testplanen nedan är funktionell och grundläggande behörighetskontroll, inte en formell säkerhetsrevision.
+6. **Ingen särskild rate limiting har verifierats för publika elevanslutningsförsök.** Inbjudningskoder har hög entropi, men API:t bör få begränsning per IP/session innan bredare extern användning för att minska automatiserade gissningsförsök.
 
 ## 2. Automatiska tester
 
