@@ -155,10 +155,19 @@
 
   const BANK = buildSharedBank();
   const CONVERSATION_LEVELS = {
-    beginner: { label: "Nybörjare", blanks: 1, note: "Korta dialoger med en lucka och svensk översättning som stöd." },
-    easy: { label: "Lätt", blanks: 2, note: "Dialoger med två luckor. Använd sammanhanget och svensk översättning." },
-    medium: { label: "Medel", blanks: 3, note: "Fler luckor i dialogen. Tänk på ordval och grammatik." },
-    advanced: { label: "Avancerad", blanks: 99, note: "Fyll i alla luckor utan svensk översättning. Läs hela samtalet noggrant." }
+    beginner: { label: "Nybörjare", blanks: 1, note: "Mycket korta vardagsdialoger med enkla ord, korta repliker och svensk översättning." },
+    easy: { label: "Lätt", blanks: 2, note: "Lite längre vardagsdialoger med vanliga verb, frågor och svar. Svensk översättning visas." },
+    medium: { label: "Medel", blanks: 3, note: "Mer varierade dialoger med längre repliker, fler ord och grammatiska variationer. Ingen svensk översättning." },
+    advanced: { label: "Avancerad", blanks: 99, note: "Längre och mer innehållsrika dialoger. Luckor i varje replik, fler ord att skilja mellan och ingen svensk översättning." }
+  };
+
+  // Dialogerna sorteras efter språk- och innehållsnivå, inte bara antal luckor.
+  // Indexen avser ordningen i CONVERSATIONS ovan.
+  const CONVERSATION_POOLS = {
+    beginner: [0, 1, 2, 4, 9, 10, 15],
+    easy: [3, 5, 6, 12, 16, 17, 19],
+    medium: [7, 8, 11, 13, 14, 18],
+    advanced: [20, 21, 22, 23, 24]
   };
 
   const DIALOGUE_BANK = CONVERSATIONS.map((dialogue,index) => {
@@ -172,7 +181,8 @@
       .filter((word,i,list)=>list.findIndex(other=>normalize(other)===normalize(word))===i && !answers.some(answer=>normalize(answer)===normalize(word)))
       .slice(0,4);
     const options = shuffle([...answers, ...distractors]);
-    return {id:`dialogue-${index}`,swedish:dialogue.sv,lines,answers,options};
+    const difficulty = Object.keys(CONVERSATION_POOLS).find(level => CONVERSATION_POOLS[level].includes(index)) || "medium";
+    return {id:`dialogue-${index}`,difficulty,swedish:dialogue.sv,lines,answers,options};
   });
 
   function conversationVariant(dialogue, difficulty) {
@@ -330,7 +340,7 @@
   });
 
   function makeDeck() {
-    const source=state.level==="conversation"?DIALOGUE_BANK.map(item=>conversationVariant(item,state.conversationLevel)):(BANK[state.level]||[]);
+    const source=state.level==="conversation"?DIALOGUE_BANK.filter(item=>item.difficulty===state.conversationLevel).map(item=>conversationVariant(item,state.conversationLevel)):(BANK[state.level]||[]);
     const key=`hola-completa-recent-${state.level}`;
     let recent=[];
     try{recent=JSON.parse(sessionStorage.getItem(key)||"[]");}catch(_){}
