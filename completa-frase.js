@@ -187,7 +187,7 @@
     beginner: [0, 1, 2, 4, 9, 10, 15, 25, 26, 27, 28],
     easy: [3, 5, 6, 12, 16, 17, 19, 20, 21, 22, 23, 24, 29, 30, 31, 32],
     medium: [7, 8, 11, 13, 14, 18, 33, 34, 35, 36],
-    advanced: [37, 38, 39, 40]
+    advanced: [37, 38, 39, 40, 41, 42, 43, 44]
   };
 
   const DIALOGUE_BANK = CONVERSATIONS.map((dialogue,index) => {
