@@ -65,6 +65,26 @@
     { sv: "En person ringer för att boka en tid hos frisören.", lines: [["Recepcionista","Peluquería Sol, buenos días."],["Cliente","Quisiera ___ una cita."],["Recepcionista","¿Le viene bien el jueves?"],["Cliente","Sí, ¿a qué ___?"],["Recepcionista","A las cuatro de la tarde."]], answers:["reservar","hora"] },
     { sv: "En lärare delar ut en gruppuppgift.", lines: [["Profesor","Hoy vais a trabajar en ___."],["Alba","¿Tenemos que escribir un texto?"],["Profesor","Sí, y después vais a ___ el trabajo."],["Hugo","¿Podemos elegir los grupos?"],["Profesor","Claro, podéis trabajar juntos."]], answers:["grupos","presentar"] },
     { sv: "Två personer pratar om en kommande resa.", lines: [["Daniel","¿Has preparado la ___?"],["Mónica","Todavía no. Tengo que hacer la maleta."],["Daniel","No olvides el ___."],["Mónica","Gracias, lo pondré en el bolso."]], answers:["maleta","pasaporte"] }
+    { sv: "Två kompisar hälsar på varandra.", lines: [["Lucía","Hola, ¿cómo ___?"],["Pablo","Muy bien, gracias. ¿Y ___?"],["Lucía","Bien. ¡Hasta luego!"]], answers:["estás","tú"] },
+    { sv: "Ett barn frågar efter vatten.", lines: [["Niño","Mamá, tengo ___."],["Madre","Aquí tienes un vaso de ___."],["Niño","Gracias."]], answers:["sed","agua"] },
+    { sv: "En person frågar vad klockan är.", lines: [["Ana","Perdona, ¿qué ___ es?"],["Señor","Son las ___."],["Ana","Muchas gracias."]], answers:["hora","tres"] },
+    { sv: "Två vänner pratar om sin familj.", lines: [["Eva","¿Tienes ___?"],["Leo","Sí, tengo un hermano y una ___."],["Eva","¡Qué bien!"]], answers:["hermanos","hermana"] },
+    { sv: "En kund köper frukt.", lines: [["Cliente","Quiero dos ___, por favor."],["Vendedor","¿Algo más?"],["Cliente","No, gracias. ¿Cuánto ___?"]], answers:["manzanas","cuestan"] },
+    { sv: "Två vänner bestämmer en mötesplats.", lines: [["Marta","¿Dónde nos ___?"],["Sergio","En la ___ del centro."],["Marta","Perfecto, hasta ahora."]], answers:["vemos","plaza"] },
+    { sv: "En elev berättar om sin skoldag.", lines: [["Luis","¿A qué hora ___ las clases?"],["Inés","A las ocho. Después ___ con mis amigos."],["Luis","¡Hasta mañana!"]], answers:["empiezan","como"] },
+    { sv: "En person frågar efter ett ledigt bord.", lines: [["Cliente","Buenas tardes. ¿Tiene una ___ para dos?"],["Camarera","Sí, pueden sentarse ___."],["Cliente","Muchas gracias."]], answers:["mesa","aquí"] },
+    { sv: "En resenär frågar om bussförbindelser.", lines: [["Turista","¿Este autobús ___ al aeropuerto?"],["Empleado","Sí, pero tiene que ___ en la última parada."],["Turista","¿Cuánto tiempo ___ el viaje?"],["Empleado","Unos treinta minutos."]], answers:["va","bajar","dura"] },
+    { sv: "Två vänner planerar helgen.", lines: [["Clara","¿Qué te gustaría ___ este fin de semana?"],["Diego","Podríamos visitar el museo si ___ abierto."],["Clara","Buena idea. También podemos ___ algo juntos."],["Diego","¡Me parece perfecto!"]], answers:["hacer","está","preparar"] },
+    { sv: "En kund lämnar tillbaka en tröja.", lines: [["Cliente","Quisiera ___ esta camisa."],["Dependiente","¿Tiene el ___?"],["Cliente","Sí, aquí está. La talla no me ___."],["Dependiente","Podemos cambiarla."]], answers:["devolver","recibo","queda"] },
+    { sv: "En person bokar ett hotellrum.", lines: [["Huésped","¿El desayuno está ___ en el precio?"],["Recepcionista","Sí, se ___ de siete a diez."],["Huésped","¿Y dónde está el ___?"],["Recepcionista","En la primera planta."]], answers:["incluido","sirve","ascensor"] },
+    { sv: "En elev ber om hjälp med en uppgift.", lines: [["Estudiante","No estoy seguro de cómo ___ este problema."],["Profesora","Primero tienes que ___ el texto con atención."],["Estudiante","¿Podría darme otro ___?"],["Profesora","Claro, vamos a verlo juntos."]], answers:["resolver","leer","ejemplo"] },
+    { sv: "Kollegor diskuterar en försening.", lines: [["Elena","¿Sabes por qué se ha ___ la reunión?"],["Marco","Parece que el director todavía no ha ___."],["Elena","Entonces tendremos que ___ el horario."],["Marco","Sí, avisaré al resto del equipo."]], answers:["retrasado","llegado","cambiar"] },
+    { sv: "Vänner pratar om en flytt.", lines: [["Raúl","¿Ya has ___ todas las cajas?"],["Mónica","Casi todas, aunque todavía me ___ algunos libros."],["Raúl","Si quieres, puedo ___ a transportarlos."],["Mónica","Te lo agradecería muchísimo."]], answers:["preparado","quedan","ayudar"] },
+    { sv: "En person beskriver ett problem med en bokning.", lines: [["Cliente","Hice la reserva ayer, pero no aparece en el sistema."],["Agente","¿Podría decirme con qué nombre la ___?"],["Cliente","La hice a nombre de García y recibí una ___."],["Agente","Voy a comprobarlo para ver qué ha ___."],["Cliente","Muchas gracias por su ayuda."]], answers:["registró","confirmación","ocurrido"] },
+    { sv: "Två personer försöker lösa ett missförstånd.", lines: [["Sara","Pensé que habíamos quedado a las seis."],["Miguel","Yo entendí que nos ___ después de cenar."],["Sara","Puede que no nos ___ bien por teléfono."],["Miguel","Es posible. La próxima vez lo ___ por mensaje."],["Sara","De acuerdo, así evitaremos confusiones."]], answers:["veríamos","explicáramos","confirmaremos"] },
+    { sv: "En grupp diskuterar hur ett projekt ska genomföras.", lines: [["Coordinadora","Es importante que todos ___ sus propuestas antes del viernes."],["Pablo","¿Quieres que también ___ un presupuesto?"],["Coordinadora","Sí, siempre que ___ los gastos principales."],["Lucía","Me encargaré de esa parte y os enviaré los datos."],["Coordinadora","Perfecto. Revisaremos todo cuando ___ terminado."]], answers:["presenten","preparemos","incluyas","hayamos"] },
+    { sv: "En person diskuterar ett erbjudande om arbete.", lines: [["Candidata","Agradezco que me ___ la oportunidad de participar."],["Entrevistador","Nos gustaría saber si ___ incorporarte el próximo mes."],["Candidata","Podría hacerlo, siempre que las condiciones se ___ por escrito."],["Entrevistador","Por supuesto. Te enviaremos el documento para que lo ___ con calma."],["Candidata","Lo revisaré antes de tomar una decisión."]], answers:["hayan dado","podrías","aclaren","examines"] },
+    { sv: "Två kollegor utvärderar ett möte som inte gick som planerat.", lines: [["Inés","Si hubiéramos enviado el informe antes, quizá la reunión ___ sido más productiva."],["Javier","Es cierto, aunque también habría ayudado que todos ___ los datos."],["Inés","Para la próxima, propongo que ___ una revisión previa."],["Javier","De acuerdo, siempre que cada departamento ___ a tiempo."],["Inés","Entonces dejaré constancia de lo que hemos acordado."]], answers:["habría","hubieran revisado","organicemos","colabore"]}
   ];
 
   const normalize = value => String(value || "").toLocaleLowerCase("es").normalize("NFC");
@@ -164,10 +184,10 @@
   // Dialogerna sorteras efter språk- och innehållsnivå, inte bara antal luckor.
   // Indexen avser ordningen i CONVERSATIONS ovan.
   const CONVERSATION_POOLS = {
-    beginner: [0, 1, 2, 4, 9, 10, 15],
-    easy: [3, 5, 6, 12, 16, 17, 19],
-    medium: [7, 8, 11, 13, 14, 18],
-    advanced: [20, 21, 22, 23, 24]
+    beginner: [0, 1, 2, 4, 9, 10, 15, 25, 26, 27, 28],
+    easy: [3, 5, 6, 12, 16, 17, 19, 20, 21, 22, 23, 24, 29, 30, 31, 32],
+    medium: [7, 8, 11, 13, 14, 18, 33, 34, 35, 36],
+    advanced: [37, 38, 39, 40]
   };
 
   const DIALOGUE_BANK = CONVERSATIONS.map((dialogue,index) => {
