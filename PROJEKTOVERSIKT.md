@@ -11,11 +11,16 @@
 
 | PR | Område / Funktion | Status | Berörda filer (känt) | Kommentar |
 | :--- | :--- | :--- | :--- | :--- |
-| **PR #40** | Skolläge (lärarinloggning & elevnamnsbyte) | Öppen (Draft), Vercel Preview Ready | `index.html` m.fl. | **OBS:** Krockar med PR #42 i `index.html`. Väntar på test och databasbeslut. |
-| **PR #41** | Snake Español | Öppen | Ej verifierat här | Kontrollera berörda filer innan merge. |
-| **PR #42** | Privata rum | Öppen | `index.html` m.fl. | **OBS:** Ändrar också `index.html` – samordna med PR #40 innan sammanslagning. |
-| **PR #43** | Projektöversikt och gemensamma instruktioner | Öppen | `PROJEKTOVERSIKT.md`, `GEMENSAMMA_PROJEKTINSTRUKTIONER.md` | Dokumenterar språkbankens inventering och gemensamma arbetsregler. |
-| **PR #45** | `kom ihåg lista.md` | Öppen | `kom ihåg lista.md` | Punkt 5 om spanska bokstäver har lagts till. |
+| **PR #39** | Integritetsärenden i adminvyn | Öppen | `admin.html` | Kontrollera adminvyn i Vercel Preview. |
+| **PR #40** | Skolläge (lärarinloggning & elevnamnsbyte) | Öppen (Draft) | `index.html` m.fl. | **OBS:** Överlappar PR #42 i `index.html`. Väntar på tester och databasbeslut. |
+| **PR #41** | Snake Español – större ord | Öppen | `snake-espanol.js` | Kontrollera i Preview innan merge. |
+| **PR #42** | Privata rum och lobby | Öppen | `index.html`, `snake-multiplayer.js`, `api/`, `privacy-content.js`, `supabase/migrations/` | **OBS:** Överlappar PR #40 i `index.html`. Migreringsfilen är inte applicerad på Supabase-produktion. |
+
+### Senast slutförda PR
+
+| PR | Område | Status | Resultat |
+|---|---|---|---|
+| **PR #43** | Projektöversikt och gemensamma instruktioner | <badge>Mergead 2026-12-22</badge> | `PROJEKTOVERSIKT.md` och `GEMENSAMMA_PROJEKTINSTRUKTIONER.md` är införda på `main`. Merge-commit: `9cee6b9`. |
 
 ---
 
@@ -48,8 +53,9 @@
 ---
 
 ## 4. Att-göra / Kom ihåg-lista
-* Projektets fil `kom ihåg lista.md` finns på GitHub och uppdateras via **PR #45** (öppen).
-* **Punkt 5 – Spanska bokstäver** har lagts till i PR #45.
+* Projektets fil `kom ihåg lista.md` finns på `main` i GitHub.
+* Filen innehåller bland annat punkt 5 om spanska bokstäver.
+* **Kontrollnotering:** Tidigare uppgift hänvisade till en öppen PR #45 för filen. Vid kontroll 2026-12-22 kunde GitHub inte hitta PR #45 (direkt uppslag gav 404), och den finns inte bland repots öppna PR:er. Därför anges PR #45 inte som en aktuell öppen PR eller som bekräftad merge.
 * Håll `PROJEKTOVERSIKT.md` och `kom ihåg lista.md` synkroniserade när projektets beslut och kom-ihåg-punkter ändras.
 
 ---
