@@ -178,6 +178,7 @@
   function conversationVariant(dialogue, difficulty) {
     const config = CONVERSATION_LEVELS[difficulty] || CONVERSATION_LEVELS.beginner;
     const count = Math.min(dialogue.answers.length, config.blanks);
+    const answers = dialogue.answers.slice(0, count);
     const lines = dialogue.lines.map(line => ({
       speaker: line.speaker,
       text: line.text.replace(/\{\{(\d+)\}\}/g, (token, rawIndex) => {
@@ -185,9 +186,26 @@
         return index < count ? `{{${index}}}` : (dialogue.answers[index] || token);
       })
     }));
-    const answers = dialogue.answers.slice(0, count);
+
+    // På avancerad nivå ska varje replik innehålla minst en lucka.
+    // Om en replik saknar lucka väljs ett innehållsord och läggs till som ett nytt svar.
+    if (difficulty === "advanced") {
+      lines.forEach(line => {
+        if (/\{\{\d+\}\}/.test(line.text)) return;
+        const candidates = [...line.text.matchAll(/[\p{L}áéíóúüñÁÉÍÓÚÜÑ]+/gu)]
+          .filter(match => match[0].length > 3)
+          .sort((a, b) => b[0].length - a[0].length);
+        const chosen = candidates[0];
+        if (!chosen) return;
+        const answerIndex = answers.length;
+        answers.push(chosen[0]);
+        line.text = line.text.slice(0, chosen.index) + `{{${answerIndex}}}` + line.text.slice(chosen.index + chosen[0].length);
+      });
+    }
+
     const distractors = dialogue.options.filter(word => !answers.some(answer => clean(answer) === clean(word)));
-    const options = shuffle([...answers, ...distractors.slice(0, difficulty === "beginner" ? 3 : difficulty === "easy" ? 4 : 6)]);
+    const extraDistractors = difficulty === "advanced" ? 8 : difficulty === "medium" ? 6 : difficulty === "easy" ? 4 : 3;
+    const options = shuffle([...answers, ...distractors.slice(0, extraDistractors)]);
     return { id: `${dialogue.id}-${difficulty}`, swedish: dialogue.swedish, lines, answers, options };
   }
 
