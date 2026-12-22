@@ -283,7 +283,7 @@
     try{sessionStorage.setItem(key,JSON.stringify([...recent,...used].slice(-Math.max(10,Math.floor(source.length*.35)))));}catch(_){}
   }
   function questionId(item,index){return String(item.id||item.sentence||(item.lines||[]).map(line=>line.speaker+":"+line.text).join("|")||("question-"+index)).slice(0,480);}
-  function saveProgress(body){if(!window.SpanskaAuth||!SpanskaAuth.ready)return Promise.resolve(null);return SpanskaAuth.api("/api/completa-frase-progress",body,"POST").catch(error=>{console.warn("Completa la frase: resultatet kunde inte sparas.",error);return null;});}
+  function saveProgress(body){if(!window.SpanskaAuth||!SpanskaAuth.ready)return Promise.resolve(null);return SpanskaAuth.api("/api/sentence-progress?game=completa-frase",body,"POST").catch(error=>{console.warn("Completa la frase: resultatet kunde inte sparas.",error);return null;});}
   function startRound(){state.index=0;state.score=0;state.locked=false;state.started=true;makeDeck();state.sessionId=crypto.randomUUID();state.answerIds=state.deck.map((item,index)=>questionId(item,index));state.startPromise=saveProgress({action:"start",sessionId:state.sessionId,level:state.level,questionIds:state.answerIds});render();}
 
   function makeSlot(index) {
