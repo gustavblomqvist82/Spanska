@@ -154,6 +154,13 @@
   }
 
   const BANK = buildSharedBank();
+  const CONVERSATION_LEVELS = {
+    beginner: { label: "Nybörjare", blanks: 1, note: "Korta dialoger med en lucka och svensk översättning som stöd." },
+    easy: { label: "Lätt", blanks: 2, note: "Dialoger med två luckor. Använd sammanhanget och svensk översättning." },
+    medium: { label: "Medel", blanks: 3, note: "Fler luckor i dialogen. Tänk på ordval och grammatik." },
+    advanced: { label: "Avancerad", blanks: 99, note: "Fyll i alla luckor utan svensk översättning. Läs hela samtalet noggrant." }
+  };
+
   const DIALOGUE_BANK = CONVERSATIONS.map((dialogue,index) => {
     const answers = [...dialogue.answers];
     let blankIndex = 0;
@@ -167,6 +174,22 @@
     const options = shuffle([...answers, ...distractors]);
     return {id:`dialogue-${index}`,swedish:dialogue.sv,lines,answers,options};
   });
+
+  function conversationVariant(dialogue, difficulty) {
+    const config = CONVERSATION_LEVELS[difficulty] || CONVERSATION_LEVELS.beginner;
+    const count = Math.min(dialogue.answers.length, config.blanks);
+    const lines = dialogue.lines.map(line => ({
+      speaker: line.speaker,
+      text: line.text.replace(/\\{\\{(\\d+)\\}\\}/g, (token, rawIndex) => {
+        const index = Number(rawIndex);
+        return index < count ? `{{${index}}}` : (dialogue.answers[index] || token);
+      })
+    }));
+    const answers = dialogue.answers.slice(0, count);
+    const distractors = dialogue.options.filter(word => !answers.some(answer => clean(answer) === clean(word)));
+    const options = shuffle([...answers, ...distractors.slice(0, difficulty === "beginner" ? 3 : difficulty === "easy" ? 4 : 6)]);
+    return { id: `${dialogue.id}-${difficulty}`, swedish: dialogue.swedish, lines, answers, options };
+  }
 
   const style = document.createElement("style");
   style.textContent = `
@@ -205,6 +228,13 @@
     .complete-learning-label{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;font-weight:800;color:var(--muted)}
     .complete-dialogue{display:grid;gap:10px;margin:14px 0 20px}
     .complete-dialogue[hidden]{display:none}
+    .complete-conversation-levels{margin:14px 0;padding:13px;border:1px solid #e9e3d8;border-radius:12px;background:#faf8f1}
+    .complete-conversation-label{display:block;margin-bottom:9px;font-size:.88rem;font-weight:800;color:var(--muted)}
+    .complete-conversation-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+    .complete-conversation-level{padding:9px 7px;border:1px solid #e2dccf;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:750;cursor:pointer}
+    .complete-conversation-level[aria-pressed=true]{border-color:var(--green);background:#e8f0e3;color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+    @media(max-width:560px){.complete-conversation-buttons{grid-template-columns:1fr 1fr}}
+    .complete-dialogue[hidden]{display:none}
     .complete-dialogue-line{padding:12px 14px;border-radius:12px;background:#f5f2e9;line-height:1.8;border:1px solid #e8e2d7}
     .complete-dialogue-line:nth-child(even){margin-left:clamp(0px,5vw,42px);background:#eef3e9}
     .complete-dialogue-line:nth-child(odd){margin-right:clamp(0px,5vw,42px)}
@@ -238,6 +268,15 @@
         <button class="complete-level" data-level="advanced" aria-pressed="false">Avancerad</button>
         <button class="complete-level" data-level="conversation" aria-pressed="false">Konversation</button>
       </div>
+      <div class="complete-conversation-levels" id="complete-conversation-levels" role="group" aria-label="Svårighetsgrad för konversation" hidden>
+        <span class="complete-conversation-label">Svårighetsgrad i konversation:</span>
+        <div class="complete-conversation-buttons">
+          <button class="complete-conversation-level" data-conversation-level="beginner" aria-pressed="true">Nybörjare</button>
+          <button class="complete-conversation-level" data-conversation-level="easy" aria-pressed="false">Lätt</button>
+          <button class="complete-conversation-level" data-conversation-level="medium" aria-pressed="false">Medel</button>
+          <button class="complete-conversation-level" data-conversation-level="advanced" aria-pressed="false">Avancerad</button>
+        </div>
+      </div>
       <p class="complete-help" id="complete-level-note">${LEVELS.beginner.note}</p>
       <div class="complete-translation" id="complete-translation">Svensk översättning visas här som stöd.</div>
       <div id="complete-dialogue" class="complete-dialogue" hidden></div>
@@ -260,7 +299,7 @@
   panels.append(panel);
 
   const $ = id => panel.querySelector("#" + id);
-  const state = {level:"beginner",deck:[],index:0,score:0,locked:false,started:false,sessionId:null,answerIds:[],startPromise:null};
+  const state = {level:"beginner",conversationLevel:"beginner",deck:[],index:0,score:0,locked:false,started:false,sessionId:null,answerIds:[],startPromise:null};
   const getCurrent = () => state.deck[state.index];
 
   function closeOtherPanels() {
@@ -273,7 +312,7 @@
   });
 
   function makeDeck() {
-    const source=state.level==="conversation"?DIALOGUE_BANK:(BANK[state.level]||[]);
+    const source=state.level==="conversation"?DIALOGUE_BANK.map(item=>conversationVariant(item,state.conversationLevel)):(BANK[state.level]||[]);
     const key=`hola-completa-recent-${state.level}`;
     let recent=[];
     try{recent=JSON.parse(sessionStorage.getItem(key)||"[]");}catch(_){}
@@ -319,11 +358,14 @@
   function render() {
     const item=getCurrent();if(!item)return summary();
     panel.querySelector(".complete-game").dataset.level=state.level;
-    $("complete-count").textContent=`${LEVELS[state.level].label} · ${state.level==="conversation"?"Dialog": "Mening"} ${state.index+1} av ${state.deck.length}`;
+    $("complete-count").textContent=`${LEVELS[state.level].label}${state.level==="conversation"?` – ${CONVERSATION_LEVELS[state.conversationLevel].label}`:""} · ${state.level==="conversation"?"Dialog":"Mening"} ${state.index+1} av ${state.deck.length}`;
     $("complete-score").textContent=`Poäng: ${state.score}`;
     $("complete-progress-bar").style.width=`${state.index/state.deck.length*100}%`;
     $("complete-translation").textContent=item.swedish||"";
-    $("complete-translation").hidden=!(state.level==="beginner"||state.level==="easy"||state.level==="conversation");
+    $("complete-translation").hidden=!(state.level==="beginner"||state.level==="easy"||(state.level==="conversation"&&state.conversationLevel!=="advanced"));
+    $("complete-conversation-levels").hidden=state.level!=="conversation";
+    $("complete-conversation-levels").querySelectorAll("[data-conversation-level]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.conversationLevel===state.conversationLevel)));
+    if(state.level==="conversation")$("complete-level-note").textContent=CONVERSATION_LEVELS[state.conversationLevel].note;
     $("complete-level-note").textContent=LEVELS[state.level].note;
     $("complete-feedback").textContent="";$("complete-feedback").dataset.tone="";$("complete-learning").hidden=true;$("complete-learning-content").replaceChildren();
     $("complete-check").hidden=false;$("complete-next").hidden=true;
@@ -453,6 +495,11 @@
   panel.querySelectorAll(".complete-level").forEach(button=>button.addEventListener("click",()=>{
     state.level=button.dataset.level;
     panel.querySelectorAll(".complete-level").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+    startRound();
+  }));
+  panel.querySelectorAll(".complete-conversation-level").forEach(button=>button.addEventListener("click",()=>{
+    state.conversationLevel=button.dataset.conversationLevel;
+    panel.querySelectorAll(".complete-conversation-level").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
     startRound();
   }));
 })();
