@@ -34,7 +34,8 @@ async function summary(ctx,userId){
  const byLevel=Object.fromEntries([...LEVELS].map(l=>{const st=levels[l],rows=[...totals.values()].filter(x=>x.level===l);st.hardestSentences=rows.filter(x=>x.incorrectCount).sort((a,b)=>b.incorrectCount-a.incorrectCount||a.correctCount-b.correctCount).slice(0,5).map(({id,es,sv,correctCount,incorrectCount})=>({id,es,sv,correctCount,incorrectCount}));st.strongSentences=rows.filter(x=>x.correctCount).sort((a,b)=>b.correctCount-a.correctCount||a.incorrectCount-b.incorrectCount).slice(0,5).map(({id,es,sv,correctCount,incorrectCount})=>({id,es,sv,correctCount,incorrectCount}));return[l,st];}));
  return{sessionsStarted:sessions.length,sessionsCompleted:sessions.filter(s=>!!s.completed_at).length,questionsPracticed:questions.size,correctAttempts:attempts.filter(a=>a.is_correct).length,incorrectAttempts:attempts.filter(a=>!a.is_correct).length,byLevel};
 }
-module.exports=async(req,res)=>{try{
+module.exports=async(req,res)=>{if(req.query?.game==="completa-frase")return require("./_lib/completa-frase-progress")(req,res);
+try{
  const ctx=await user(req);
  if(req.method==="GET"){const players=await playersFor(ctx),id=typeof req.query?.player==="string"?req.query.player:null,player=await selectedPlayer(ctx,id);return send(res,200,{players,selectedPlayerId:player.id,selectedPlayer:player,progress:isTestAccount(ctx)?emptyProgress():await summary(ctx,player.id)});}
  if(req.method!=="POST"){res.setHeader("Allow","GET, POST");return send(res,405,{error:"Metoden stöds inte."});}
