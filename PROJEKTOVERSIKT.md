@@ -20,7 +20,7 @@
 
 | PR | Område | Status | Resultat |
 |---|---|---|---|
-| **PR #43** | Projektöversikt och gemensamma instruktioner | <badge>Mergead 2026-12-22</badge> | `PROJEKTOVERSIKT.md` och `GEMENSAMMA_PROJEKTINSTRUKTIONER.md` är införda på `main`. Merge-commit: `9cee6b9`. |
+| **PR #43** | Projektöversikt och gemensamma instruktioner | **Mergead 2026-12-22** | `PROJEKTOVERSIKT.md` och `GEMENSAMMA_PROJEKTINSTRUKTIONER.md` är införda på `main`. Merge-commit: `9cee6b9`. |
 
 ---
 
