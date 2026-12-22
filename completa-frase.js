@@ -204,6 +204,7 @@
     .complete-learning-item p{margin:4px 0;line-height:1.5}
     .complete-learning-label{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;font-weight:800;color:var(--muted)}
     .complete-dialogue{display:grid;gap:10px;margin:14px 0 20px}
+    .complete-dialogue[hidden]{display:none}
     .complete-dialogue-line{padding:12px 14px;border-radius:12px;background:#f5f2e9;line-height:1.8;border:1px solid #e8e2d7}
     .complete-dialogue-line:nth-child(even){margin-left:clamp(0px,5vw,42px);background:#eef3e9}
     .complete-dialogue-line:nth-child(odd){margin-right:clamp(0px,5vw,42px)}
