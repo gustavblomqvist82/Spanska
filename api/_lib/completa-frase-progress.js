@@ -1,4 +1,4 @@
-const {user,isTestAccount}=require("./_lib/supabase");const {send,fail}=require("./_lib/http");
+const {user,isTestAccount}=require("./supabase");const {send,fail}=require("./http");
 const LEVELS=["beginner","easy","medium","advanced","conversation"],LEVEL_SET=new Set(LEVELS),UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const problem=(message,status=400)=>Object.assign(new Error(message),{status}),denied=message=>{throw problem(message,403);};
 const emptyLevel=()=>({sessionsStarted:0,sessionsCompleted:0,questionsPracticed:0,correctAttempts:0,incorrectAttempts:0,hardestQuestions:[],strongQuestions:[]});
