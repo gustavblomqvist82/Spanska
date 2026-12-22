@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s), api=async payload=>{const session=(await window.schoolSupabase.auth.getSession()).data.session;const res=await fetch('/api/account-role',{method:'POST',headers:{'Content-Type':'application/json',...(session?{Authorization:'Bearer '+session.access_token}:{})},body:JSON.stringify(payload)});const data=await res.json();if(!res.ok){const error=Error(data.error||'Något gick fel.');error.status=res.status;throw error}return data};
-const say=(el,msg)=>{if(el)el.textContent=msg};let classId=null, inviteCode=null, poll=null, sessionState='none';
+const say=(el,msg)=>{if(el)el.textContent=msg};let classId=null, inviteCode=null, poll=null, sessionState='none', currentStudentNickname=null;
 function gameLabel(game){return ({worm:'Ordorm',quiz:'Quiz',sentence:'Meningsbyggnad',spelling:'Stavning'})[game]||game}
 function updateSessionControls(){
  const live=['active','paused'].includes(sessionState);
@@ -74,7 +74,7 @@ async function startStudentPoll(){
      $('#student-name-change').classList.toggle('hidden',!canPlay||Boolean(d.pending_nickname));
      if(d.pending_nickname)say($('#name-change-status'),'Ditt förslag "'+d.pending_nickname+'" väntar på lärarens beslut.');
      else say($('#name-change-status'),'Nuvarande namn: '+d.nickname);
-     if($('#new-student-name')&&!$('#new-student-name').value)$('#new-student-name').value=d.nickname||'';
+     if(d.nickname&&d.nickname!==currentStudentNickname){currentStudentNickname=d.nickname;$('#new-student-name').value=d.nickname;}
      document.querySelectorAll('#student-games [data-game]').forEach(b=>{
        b.hidden=!d.games.includes(b.dataset.game)||Boolean(d.assigned_game&&d.assigned_game!==b.dataset.game);
        b.disabled=Boolean(d.current_game&&d.current_game!==b.dataset.game);
